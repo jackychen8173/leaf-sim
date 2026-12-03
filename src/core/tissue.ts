@@ -12,9 +12,9 @@ export interface Cell {
   nodes: number[];
   /** Zone / type number. 0 = ordinary; other values mark source zones or the sink (see sinkWeight). */
   type: number;
-  /** How many times the sink formula applies to this cell (VirtualLeaf: number of sink walls). 0 = not a sink. */
+  /** Sink strength set on the cell itself (generated tissues: 1 for sink cells). Sink walls add to it; see sinkWeights(). */
   sinkWeight: number;
-  /** How many "aux_source" walls this cell has (VirtualLeaf). Each adds leaf_tip_source. Usually 0. */
+  /** Source strength set on the cell itself. Source walls add to it; see sourceWeights(). Usually 0. */
   sourceWalls: number;
   /** Constant auxin production in this cell (MDX-style source cells). Usually 0. */
   extraProd: number;
@@ -28,6 +28,10 @@ export interface Wall {
   c2: number;
   /** Node path from one end of the wall to the other (at least 2 nodes). */
   nodes: number[];
+  /** VirtualLeaf wall_type="aux_sink": the sink formula applies once to each cell on this wall. */
+  sink?: boolean;
+  /** VirtualLeaf wall_type="aux_source": each cell on this wall gains leaf_tip_source. */
+  source?: boolean;
 }
 
 export interface Tissue {
@@ -131,6 +135,33 @@ export function boundaryFlags(t: Tissue): Uint8Array {
     else if (w.c1 === OUTSIDE && w.c2 !== OUTSIDE) flags[w.c2] = 1;
   }
   return flags;
+}
+
+/**
+ * How many times the sink formula applies to each cell: the cell's own sinkWeight plus one per sink wall
+ * (VirtualLeaf applies the sink once per aux_sink wall).
+ */
+export function sinkWeights(t: Tissue): Float64Array {
+  const out = new Float64Array(t.cells.length);
+  t.cells.forEach((c, i) => { out[i] = c.sinkWeight; });
+  for (const w of t.walls) {
+    if (!w.sink) continue;
+    out[w.c1] += 1;
+    if (w.c2 !== OUTSIDE) out[w.c2] += 1;
+  }
+  return out;
+}
+
+/** The same count for source walls. */
+export function sourceWeights(t: Tissue): Float64Array {
+  const out = new Float64Array(t.cells.length);
+  t.cells.forEach((c, i) => { out[i] = c.sourceWalls; });
+  for (const w of t.walls) {
+    if (!w.source) continue;
+    out[w.c1] += 1;
+    if (w.c2 !== OUTSIDE) out[w.c2] += 1;
+  }
+  return out;
 }
 
 /** Make the state arrays the right length, filling new entries with 0. */

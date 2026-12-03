@@ -1,0 +1,81 @@
+// Messages between the page and the simulation worker, and the data the page draws from.
+
+import type { Params } from "../core/params";
+import type { GridOptions } from "../tissues/grid";
+
+/** Which leaf to build. File-based leaves are fetched on the page and sent as text. */
+export type LeafSpec =
+  | { kind: "vleaf"; name: string; xml: string }
+  | { kind: "strip"; options?: Partial<GridOptions> }
+  | { kind: "semicircle"; options?: Partial<GridOptions> }
+  | { kind: "mdxGrid" };
+
+/** Shape of the tissue. Sent when a leaf is loaded and again whenever cells or walls change. */
+export interface Geometry {
+  /** Goes up by one each time the geometry changes. Frames carry the version they belong to. */
+  version: number;
+  nodeX: Float32Array;
+  nodeY: Float32Array;
+  cells: GeometryCell[];
+  walls: GeometryWall[];
+  bounds: { minX: number; minY: number; maxX: number; maxY: number };
+  /** true = y grows upward (generated tissues: leaf base at y = 0). false = y grows downward, as on screen (VirtualLeaf files). */
+  yUp: boolean;
+}
+
+export interface GeometryCell {
+  /** Node indices around the cell. */
+  nodes: number[];
+  /** Zone number from the leaf file (0 = ordinary). */
+  type: number;
+  /** On the leaf margin (has a wall facing the outside). */
+  margin: boolean;
+  /** Sink cell at the leaf base. */
+  sink: boolean;
+  cx: number;
+  cy: number;
+}
+
+export interface GeometryWall {
+  c1: number;
+  /** -1 = the outside. */
+  c2: number;
+  /** Node path of the wall. */
+  nodes: number[];
+  mx: number;
+  my: number;
+}
+
+/** One snapshot of the chemistry. Arrays are indexed like Geometry.cells / Geometry.walls. */
+export interface Frame {
+  geometryVersion: number;
+  /** Simulated time in seconds (the paper's computational time). */
+  time: number;
+  /** Solver steps taken since the leaf was loaded. */
+  steps: number;
+  A: Float32Array;
+  P: Float32Array;
+  Z: Float32Array;
+  /** PIN on the c1 face and the c2 face of each wall. */
+  pin1: Float32Array;
+  pin2: Float32Array;
+  pd: Float32Array;
+  /** Net auxin flux through each wall, positive from c1 to c2. 0 for walls facing the outside. */
+  flux: Float32Array;
+}
+
+export type ToWorker =
+  | { type: "load"; leaf: LeafSpec; params: Params }
+  | { type: "setParams"; params: Params }
+  | { type: "play" }
+  | { type: "pause" }
+  /** Advance by this many simulated seconds, then pause. */
+  | { type: "step"; seconds: number }
+  /** Simulated seconds per real second while playing. Infinity = as fast as possible. */
+  | { type: "setSpeed"; secondsPerSecond: number };
+
+export type FromWorker =
+  | { type: "geometry"; geometry: Geometry }
+  | { type: "frame"; frame: Frame }
+  | { type: "status"; running: boolean; /** simulated seconds per real second actually achieved */ rate: number }
+  | { type: "error"; message: string };

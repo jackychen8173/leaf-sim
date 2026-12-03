@@ -11,7 +11,7 @@
 //   [3nc+2nw, 3nc+3nw) PD of each wall
 
 import type { Params } from "./params";
-import { OUTSIDE, boundaryFlags, cellArea, wallLength, type Tissue } from "./tissue";
+import { OUTSIDE, boundaryFlags, cellArea, sinkWeights, sourceWeights, wallLength, type Tissue } from "./tissue";
 
 /** Topology and geometry of a tissue, flattened into arrays for the solver. */
 export interface Compiled {
@@ -48,8 +48,8 @@ export function compile(t: Tissue): Compiled {
     s1: new Float64Array(ni), s2: new Float64Array(ni),
     boundary: boundaryFlags(t),
     type: new Int32Array(nc),
-    sinkWeight: new Float64Array(nc),
-    sourceWalls: new Float64Array(nc),
+    sinkWeight: sinkWeights(t),
+    sourceWalls: sourceWeights(t),
     extraProd: new Float64Array(nc),
   };
   interior.forEach((wi, k) => {
@@ -61,8 +61,6 @@ export function compile(t: Tissue): Compiled {
   });
   t.cells.forEach((cell, i) => {
     c.type[i] = cell.type;
-    c.sinkWeight[i] = cell.sinkWeight;
-    c.sourceWalls[i] = cell.sourceWalls;
     c.extraProd[i] = cell.extraProd;
   });
   return c;

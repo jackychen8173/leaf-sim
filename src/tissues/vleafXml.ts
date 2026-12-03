@@ -3,7 +3,7 @@
 
 import { XMLParser } from "fast-xml-parser";
 import { OUTSIDE, emptyTissue, newCell, sizeState } from "../core/tissue";
-import type { Tissue } from "../core/tissue";
+import type { Tissue, Wall } from "../core/tissue";
 
 export interface VleafFile {
   tissue: Tissue;
@@ -237,17 +237,13 @@ export function parseVleafXml(xmlText: string): VleafFile {
       }
       path = pool[0].p;
     }
-    tissue.walls.push({ c1: w.c1, c2: w.c2, nodes: path });
+    const wall: Wall = { c1: w.c1, c2: w.c2, nodes: path };
+    if (w.type === "aux_sink") wall.sink = true;
+    else if (w.type === "aux_source") wall.source = true;
+    tissue.walls.push(wall);
     tissue.pd.push(w.t1[0] ?? 0);
     tissue.pin1.push(w.t1[1] ?? 0);
     tissue.pin2.push(w.t2[1] ?? 0);
-    if (w.type === "aux_sink") {
-      tissue.cells[w.c1].sinkWeight += 1;
-      if (w.c2 !== OUTSIDE) tissue.cells[w.c2].sinkWeight += 1;
-    } else if (w.type === "aux_source") {
-      tissue.cells[w.c1].sourceWalls += 1;
-      if (w.c2 !== OUTSIDE) tissue.cells[w.c2].sourceWalls += 1;
-    }
   }
   sizeState(tissue);
 

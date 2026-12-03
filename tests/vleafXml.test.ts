@@ -1,7 +1,7 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { describe, expect, it } from "vitest";
-import { OUTSIDE, boundaryFlags, checkTissue, wallLength } from "../src/core/tissue";
+import { OUTSIDE, boundaryFlags, checkTissue, sinkWeights, sourceWeights, wallLength } from "../src/core/tissue";
 import type { Tissue } from "../src/core/tissue";
 import { parseVleafWallLengths, parseVleafXml } from "../src/tissues/vleafXml";
 
@@ -77,7 +77,8 @@ describe.skipIf(!fs.existsSync(dir))("VirtualLeaf XML reader", () => {
 
     it("reads cells", () => {
       const { tissue } = parsed;
-      const sinks = tissue.cells.map((c, i) => (c.sinkWeight > 0 ? i : -1)).filter((i) => i >= 0);
+      const weights = sinkWeights(tissue);
+      const sinks = tissue.cells.map((_c, i) => (weights[i] > 0 ? i : -1)).filter((i) => i >= 0);
       expect(sinks).toEqual([6, 9]);
       const type1 = tissue.cells.map((c, i) => (c.type === 1 ? i : -1)).filter((i) => i >= 0);
       expect(type1).toEqual([1, 11, 13, 26, 31]);
@@ -165,7 +166,7 @@ describe.skipIf(!fs.existsSync(dir))("VirtualLeaf XML reader", () => {
     expect(tissue.A[0]).toBe(1e-6);
     expect(tissue.walls.length).toBe(1);
     expect(tissue.walls[0].nodes).toEqual([0, 1, 2, 0]);
-    expect(tissue.cells[0].sourceWalls).toBe(1);
+    expect(sourceWeights(tissue)[0]).toBe(1);
     expect(tissue.pd[0]).toBe(1);
     expect(tissue.pin1[0]).toBe(2);
     expect(tissue.pin2[0]).toBe(3);
