@@ -11,6 +11,8 @@ export type LeafSpec =
   | { kind: "strip"; options?: Partial<GridOptions> }
   | { kind: "semicircle"; options?: Partial<GridOptions> }
   | { kind: "mdxGrid" }
+  /** A small half-disc leaf that grows and divides (VirtualLeaf mechanics, straight base). */
+  | { kind: "halfDisc" }
   /** A leaf of the user's own outline, filled with cells (see tissues/custom.ts). */
   | { kind: "custom"; options: CustomLeafOptions };
 

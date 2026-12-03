@@ -196,11 +196,9 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   padding-bottom: 20px;
   background: var(--paper);
   z-index: 1;
-  max-height: 70vh;
-  overflow-y: auto;
 }
 @media (max-width: 1099px) {
-  .step-run { position: static; margin-bottom: 0; padding-bottom: 0; max-height: none; overflow: visible; }
+  .step-run { position: static; margin-bottom: 0; padding-bottom: 0; }
 }
 .exp-note { margin-top: -2px; }
 .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -220,6 +218,9 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   cursor: pointer;
 }
 .more > summary:hover { color: var(--accent-dark); }
+/* Say what a click will do, so an opened part is plainly closable. */
+.more > summary::after { content: "show"; margin-left: 10px; color: var(--muted); font-size: 14px; }
+.more[open] > summary::after { content: "hide"; }
 .more-body { display: flex; flex-direction: column; gap: 14px; padding: 4px 0 8px; }
 
 /* ---- buttons and form controls ---- */

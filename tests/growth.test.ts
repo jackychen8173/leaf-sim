@@ -99,3 +99,39 @@ describe("VirtualLeaf growth", () => {
     for (const v of [...t.A, ...t.pd, ...t.pin1]) expect(Number.isFinite(v)).toBe(true);
   }, 60000);
 });
+
+describe("Growing half-disc leaf", () => {
+  it("starts consistent, grows, and keeps a straight base and a half-disc outline", async () => {
+    const { makeHalfDisc, HALF_DISC_GROWTH } = await import("../src/tissues/halfdisc");
+    const t = makeHalfDisc();
+    expect(checkTissue(t)).toEqual([]);
+    expect(checkTopology(t)).toEqual([]);
+    expect(sinkWeights(t).filter((w) => w > 0).length).toBeGreaterThan(0);
+    expect(t.cells.some((c) => c.type === 1)).toBe(true);
+    const sim = new Simulation(t, defaultParams(), { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true });
+    const m = new VleafMechanics(t, { ...MECH_DEFAULTS, ...HALF_DISC_GROWTH }, 1);
+    const n0 = t.cells.length;
+    let sweeps = 0;
+    while (t.time < 3600 && sweeps < 5000) {
+      const dh = m.sweep();
+      sweeps++;
+      let changed = m.insertNodes() > 0;
+      if (-dh < MECH_DEFAULTS.energy_threshold) {
+        if (m.houseKeeping() > 0) changed = true;
+        if (changed) sim.rebuild();
+        sim.advance(MECH_DEFAULTS.rd_dt);
+      } else if (changed) sim.rebuild();
+    }
+    expect(t.time).toBeGreaterThanOrEqual(3600);
+    expect(checkTissue(t)).toEqual([]);
+    expect(checkTopology(t)).toEqual([]);
+    // Even growth: about a third more area after one hour (cells first divide at about 2 h 40 min).
+    expect(m.area.reduce((s, a) => s + a, 0)).toBeGreaterThan(1.15 * n0 * 293.893);
+    const maxY = Math.max(...t.nodeY), minY = Math.min(...t.nodeY);
+    const width = Math.max(...t.nodeX) - Math.min(...t.nodeX);
+    expect(maxY).toBe(t.pinY);                       // nothing below the base line
+    const ratio = (maxY - minY) / width;             // a half-disc is 0.5
+    expect(ratio).toBeGreaterThan(0.4);
+    expect(ratio).toBeLessThan(0.6);
+  }, 60000);
+});

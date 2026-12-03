@@ -262,6 +262,19 @@ export function App() {
           />
         </ExperimentList>
         <ParamPanel params={params} baseline={baseline} onChange={changeParams} />
+        <SavePanel
+          engine={engine}
+          experiment={experiment}
+          fileName={fileName}
+          params={params}
+          baseline={baseline}
+          shareText={shareText}
+          leafShareable={leafShareable}
+          ready={ready}
+          snapshotCount={snapshots.length}
+          maxSnapshots={MAX_SNAPSHOTS}
+          onKeepSnapshot={keepSnapshot}
+        />
         <RunBar
           running={running}
           rate={rate}
@@ -274,21 +287,7 @@ export function App() {
           onRestart={restart}
           onSpeed={setSpeed}
           onStopAt={setStopAt}
-        >
-          <SavePanel
-            engine={engine}
-            experiment={experiment}
-            fileName={fileName}
-            params={params}
-            baseline={baseline}
-            shareText={shareText}
-            leafShareable={leafShareable}
-            ready={ready}
-            snapshotCount={snapshots.length}
-            maxSnapshots={MAX_SNAPSHOTS}
-            onKeepSnapshot={keepSnapshot}
-          />
-        </RunBar>
+        />
       </section>
 
       <section className="stage" aria-label="Leaf">

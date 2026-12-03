@@ -44,6 +44,13 @@ export interface MechParams {
   vessel_expansion_rate: number;
   /** Chemistry time per step. */
   rd_dt: number;
+  /** 1 = reject moves that push a leaf-edge node into another cell (not in VirtualLeaf; stops the edge folding over). */
+  keep_edge_out: number;
+  /**
+   * Above 0: every cell (not only the margin) raises its target area by this much per step, and the
+   * PATPD margin rule is skipped. The leaf then enlarges evenly and keeps its outline. Not in VirtualLeaf.
+   */
+  uniform_growth: number;
 }
 
 export const MECH_DEFAULTS: MechParams = {
@@ -51,7 +58,7 @@ export const MECH_DEFAULTS: MechParams = {
   rel_perimeter_stiffness: 2, collapse_node_threshold: 0.05,
   rho0: 0, rho1: -1, c0: -1, mu: 1.4, nu: 1, gamma: 0.2,
   vessel_inh_level: 1, cell_expansion_rate: 0.15, vessel_expansion_rate: 0.25,
-  rd_dt: 10,
+  rd_dt: 10, keep_edge_out: 0, uniform_growth: 0,
 };
 
 /** Read the mechanics and growth values from a VirtualLeaf <parameter> block. */
@@ -159,6 +166,7 @@ export class VleafMechanics {
     const X = t.nodeX, Y = t.nodeY;
     const L0 = t.nodeTargetLength;
     const yieldAt = p.yielding_threshold * L0;
+    const pinY = t.pinY;
     const nn = X.length;
     const order = new Int32Array(nn);
     for (let i = 0; i < nn; i++) order[i] = i;
@@ -168,13 +176,16 @@ export class VleafMechanics {
     }
     const deltas: number[] = [];
     let sum = 0;
+    const guard = p.keep_edge_out > 0.5;
+    if (guard) this.updateBoxes();
 
     for (let q = 0; q < nn; q++) {
       const node = order[q];
       const own = this.owners[node];
       if (own.length === 0) continue;
       const rx = p.mc_stepsize * (this.rand() - 0.5);
-      const ry = p.mc_stepsize * (this.rand() - 0.5);
+      let ry = p.mc_stepsize * (this.rand() - 0.5);
+      if (pinY !== undefined && this.nodeOuter[node] && Y[node] === pinY) ry = 0;   // base nodes slide along the base only
       const ox = X[node], oy = Y[node], nx = ox + rx, ny = oy + ry;
       let areaDh = 0, lengthDh = 0, rejected = false;
       deltas.length = 0;
@@ -199,6 +210,7 @@ export class VleafMechanics {
           + w2 * ((newL2 - L0) * (newL2 - L0) - (oldL2 - L0) * (oldL2 - L0));
       }
       if (rejected) continue;
+      if (guard && this.nodeOuter[node] && this.insideOtherCell(node, nx, ny)) continue;
 
       const dh = areaDh + p.lambda_length * lengthDh;
       if (dh < 0 || this.rand() < Math.exp(-dh / p.T)) {
@@ -209,6 +221,42 @@ export class VleafMechanics {
       }
     }
     return sum;
+  }
+
+  private boxes = new Float64Array(0);
+
+  private updateBoxes(): void {
+    const t = this.t, nc = t.cells.length;
+    if (this.boxes.length !== 4 * nc) this.boxes = new Float64Array(4 * nc);
+    for (let c = 0; c < nc; c++) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const n of t.cells[c].nodes) {
+        const x = t.nodeX[n], y = t.nodeY[n];
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      }
+      this.boxes[4 * c] = x0; this.boxes[4 * c + 1] = y0; this.boxes[4 * c + 2] = x1; this.boxes[4 * c + 3] = y1;
+    }
+  }
+
+  /** Would this edge node, moved to (x, y), lie inside a cell it does not belong to? (The leaf edge folding into the leaf.) */
+  private insideOtherCell(node: number, x: number, y: number): boolean {
+    const t = this.t, X = t.nodeX, Y = t.nodeY, b = this.boxes;
+    const own = this.owners[node];
+    const nc = b.length / 4;
+    for (let c = 0; c < nc; c++) {
+      if (x < b[4 * c] || x > b[4 * c + 2] || y < b[4 * c + 1] || y > b[4 * c + 3]) continue;
+      let mine = false;
+      for (const o of own) if (o.cell === c) { mine = true; break; }
+      if (mine) continue;
+      const ring = t.cells[c].nodes, n = ring.length;
+      let inside = false;
+      for (let i = 0, j = n - 1; i < n; j = i++) {
+        const xi = X[ring[i]], yi = Y[ring[i]], xj = X[ring[j]], yj = Y[ring[j]];
+        if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) inside = !inside;
+      }
+      if (inside) return true;
+    }
+    return false;
   }
 
   private enqueue(a: number, b: number): void {
@@ -269,7 +317,9 @@ export class VleafMechanics {
     let divided = 0;
     for (let i = 0; i < count; i++) {
       const cell = t.cells[i];
-      if (margin[i]) {
+      if (p.uniform_growth > 0) {
+        cell.targetArea += p.uniform_growth;
+      } else if (margin[i]) {
         const Z = t.Z[i], A = t.A[i];
         if (Z < p.rho0 && Z > p.rho1) cell.targetArea += p.mu;
         else if (Z < p.c0) cell.targetArea += p.nu;
@@ -428,6 +478,12 @@ export class VleafMechanics {
     parent.nodes = ringA;
     const daughter = newCell(ringB, parent.type);
     daughter.sinkWeight = parent.sinkWeight;
+    if (t.pinY !== undefined && parent.sinkWeight > 0) {
+      // On a leaf with a pinned base, only daughters still touching the base stay sink cells.
+      const onBase = (ring: number[]) => ring.some((n) => Y[n] === t.pinY);
+      if (!onBase(ringA)) parent.sinkWeight = 0;
+      if (!onBase(ringB)) daughter.sinkWeight = 0;
+    }
     daughter.sourceWalls = parent.sourceWalls;
     daughter.extraProd = parent.extraProd;
     daughter.targetArea = parent.targetArea;

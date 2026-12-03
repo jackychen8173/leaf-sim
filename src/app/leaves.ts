@@ -7,6 +7,7 @@ import type { SimOptions } from "../core/sim";
 import type { Tissue } from "../core/tissue";
 import { makeCustomLeaf } from "../tissues/custom";
 import { makeRectangle, makeSemicircle } from "../tissues/grid";
+import { HALF_DISC_GROWTH, makeHalfDisc } from "../tissues/halfdisc";
 import { parseVleafXml } from "../tissues/vleafXml";
 import type { LeafSpec } from "./protocol";
 
@@ -37,6 +38,8 @@ export function buildLeaf(spec: LeafSpec): BuiltLeaf {
       return { tissue: makeSemicircle(spec.options), simOptions: { solver: TISSUE_SOLVER, h0: 0.5 }, slice: 5, yUp: true };
     case "custom":
       return { tissue: makeCustomLeaf(spec.options), simOptions: { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true }, slice: 10, yUp: false };
+    case "halfDisc":
+      return { tissue: makeHalfDisc(), mech: { ...MECH_DEFAULTS, ...HALF_DISC_GROWTH }, simOptions: { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true }, slice: 10, yUp: false };
     case "mdxGrid":
       return { tissue: makeMdxGrid(), simOptions: { solver: TISSUE_SOLVER, h0: 0.01 }, slice: 1, yUp: true };
   }

@@ -53,6 +53,8 @@ export interface Tissue {
   baseArea: number;
   /** VirtualLeaf node target spacing (Node::target_length). 0 when not used. */
   nodeTargetLength: number;
+  /** When set, outer nodes lying exactly on this y stay on it during growth (a straight leaf base). */
+  pinY?: number;
 }
 
 export function emptyTissue(): Tissue {
