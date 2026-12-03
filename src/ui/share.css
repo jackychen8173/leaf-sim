@@ -1,0 +1,61 @@
+/* Save and share: the right-hand section, the snapshot strip under the leaf, and the enlarged snapshot. */
+
+/* ---- section in the right column ---- */
+
+.save-item { margin-bottom: 14px; }
+.save-item .help { margin: 4px 0 0; }
+.section > .problem:empty { margin: 0; }
+
+/* ---- lower part of the left column: view panel, then kept snapshots ---- */
+
+/* The leaf drawing keeps at least 55% of the window height; this part scrolls when it needs more room. */
+.stage-lower {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(45vh - 96px);
+  overflow-y: auto;
+  background: var(--paper);
+}
+
+.snapshots {
+  padding: 4px 16px 14px;
+  border-top: 1px solid var(--rule);
+  background: var(--paper);
+}
+.snapshots-title { margin: 10px 0 8px; }
+
+.snapshot-list { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.snapshot { flex: none; width: 220px; }
+
+.snapshot-thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--leaf-bg);
+  cursor: zoom-in;
+}
+.snapshot-thumb img { display: block; width: 100%; height: auto; }
+.snapshot-caption { margin: 6px 0 2px; overflow-wrap: anywhere; }
+.snapshot .link-btn { margin-top: 2px; }
+
+/* ---- enlarged snapshot ---- */
+
+.snapshot-dialog {
+  max-width: 94vw;
+  max-height: 94vh;
+  padding: 14px 16px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.snapshot-dialog img { display: block; max-width: 100%; max-height: 72vh; margin: 0 auto 10px; }
+.snapshot-dialog .snapshot-caption { margin: 0 0 12px; }
+.snapshot-dialog::backdrop { background: rgba(23, 32, 27, 0.6); }
+
+@media (max-width: 899px) {
+  /* On a narrow window the whole page scrolls, so nothing here needs its own scroll. */
+  .stage-lower { max-height: none; overflow: visible; }
+}

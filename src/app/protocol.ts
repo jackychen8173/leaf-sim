@@ -1,6 +1,7 @@
 // Messages between the page and the simulation worker, and the data the page draws from.
 
 import type { Params } from "../core/params";
+import type { CustomLeafOptions } from "../tissues/custom";
 import type { GridOptions } from "../tissues/grid";
 
 /** Which leaf to build. File-based leaves are fetched on the page and sent as text. */
@@ -9,7 +10,9 @@ export type LeafSpec =
   | { kind: "vleaf"; name: string; xml: string; grow?: boolean }
   | { kind: "strip"; options?: Partial<GridOptions> }
   | { kind: "semicircle"; options?: Partial<GridOptions> }
-  | { kind: "mdxGrid" };
+  | { kind: "mdxGrid" }
+  /** A leaf of the user's own outline, filled with cells (see tissues/custom.ts). */
+  | { kind: "custom"; options: CustomLeafOptions };
 
 /** Shape of the tissue. Sent when a leaf is loaded and again whenever cells or walls change. */
 export interface Geometry {

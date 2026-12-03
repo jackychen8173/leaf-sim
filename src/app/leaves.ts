@@ -5,6 +5,7 @@ import type { Params } from "../core/params";
 import { VLEAF_SOLVER, TISSUE_SOLVER } from "../core/rk45";
 import type { SimOptions } from "../core/sim";
 import type { Tissue } from "../core/tissue";
+import { makeCustomLeaf } from "../tissues/custom";
 import { makeRectangle, makeSemicircle } from "../tissues/grid";
 import { parseVleafXml } from "../tissues/vleafXml";
 import type { LeafSpec } from "./protocol";
@@ -34,6 +35,8 @@ export function buildLeaf(spec: LeafSpec): BuiltLeaf {
       return { tissue: makeRectangle(spec.options), simOptions: { solver: TISSUE_SOLVER, h0: 0.5 }, slice: 5, yUp: true };
     case "semicircle":
       return { tissue: makeSemicircle(spec.options), simOptions: { solver: TISSUE_SOLVER, h0: 0.5 }, slice: 5, yUp: true };
+    case "custom":
+      return { tissue: makeCustomLeaf(spec.options), simOptions: { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true }, slice: 10, yUp: false };
     case "mdxGrid":
       return { tissue: makeMdxGrid(), simOptions: { solver: TISSUE_SOLVER, h0: 0.01 }, slice: 1, yUp: true };
   }

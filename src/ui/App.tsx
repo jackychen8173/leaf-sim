@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { EXPERIMENTS, experimentParams, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { EXPERIMENTS, LEAVES, experimentParams, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
+import { decodeShare, diffParams, diffView, encodeShare, type SharedState } from "../app/share";
 import { defaultParams, type Params } from "../core/params";
 import { ExperimentList } from "./ExperimentList";
 import { Inspector } from "./Inspector";
@@ -7,6 +8,8 @@ import { LeafCanvas } from "./LeafCanvas";
 import { LeafPicker } from "./LeafPicker";
 import { ParamPanel } from "./ParamPanel";
 import { RunBar } from "./RunBar";
+import { SavePanel, type SnapshotDraft } from "./SavePanel";
+import { SnapshotStrip, type Snapshot } from "./SnapshotStrip";
 import { ViewPanel } from "./ViewPanel";
 import { errorMessage } from "./format";
 import { DEFAULT_VIEW, type Picked, type ViewOptions } from "./types";
@@ -14,6 +17,9 @@ import { useEngine } from "./useEngine";
 
 const FIRST_EXPERIMENT = "normal";
 const DEFAULT_SPEED = 300;
+const MAX_SNAPSHOTS = 4;
+/** The page address is rewritten this long after the last change. */
+const HASH_DELAY_MS = 300;
 
 function findExperiment(id: string): Experiment {
   return EXPERIMENTS.find((e) => e.id === id) ?? EXPERIMENTS[0];
@@ -22,18 +28,26 @@ function findExperiment(id: string): Experiment {
 export function App() {
   const { engine, running, rate, time, error, clearError, cellCount } = useEngine();
 
-  const [experimentId, setExperimentId] = useState(FIRST_EXPERIMENT);
-  const [leafId, setLeafId] = useState(() => findExperiment(FIRST_EXPERIMENT).leaf);
+  // A shared link in the page address, read once at the start.
+  const [initialShare] = useState<SharedState | null>(() => decodeShare(window.location.hash));
+  const firstExperimentId = initialShare?.experiment ?? FIRST_EXPERIMENT;
+
+  const [experimentId, setExperimentId] = useState(firstExperimentId);
+  const [leafId, setLeafId] = useState(() => initialShare?.leaf || findExperiment(firstExperimentId).leaf);
   const [fileName, setFileName] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<LoadedLeaf | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [params, setParams] = useState<Params>(defaultParams);
   const [baseline, setBaseline] = useState<Params>(defaultParams);
-  const [view, setView] = useState<ViewOptions>(DEFAULT_VIEW);
+  /** The values the chosen experiment starts with (unlike `baseline`, not replaced by a leaf file the user opens). */
+  const [experimentStart, setExperimentStart] = useState<Params>(defaultParams);
+  const [view, setView] = useState<ViewOptions>(() => ({ ...DEFAULT_VIEW, ...initialShare?.view }));
   const [picked, setPicked] = useState<Picked>(null);
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
-  const [stopAt, setStopAt] = useState<number | null>(findExperiment(FIRST_EXPERIMENT).runFor);
+  const [stopAt, setStopAt] = useState<number | null>(findExperiment(firstExperimentId).runFor);
+  const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
+  const nextSnapshotId = useRef(1);
 
   // Latest values for callbacks that outlive a render (async loads, engine listener).
   const paramsRef = useRef(params);
@@ -63,11 +77,13 @@ export function App() {
     }
   }
 
-  async function chooseExperiment(next: Experiment, target: NonNullable<typeof engine>) {
+  /** `shared` (from a link) picks the leaf and changed values; without it the experiment's own leaf and values are used. */
+  async function chooseExperiment(next: Experiment, target: NonNullable<typeof engine>, shared?: SharedState | null) {
     const previous = { experimentId, leafId };
+    const wantedLeaf = shared?.leaf || next.leaf;
     setExperimentId(next.id);
-    setLeafId(next.leaf);
-    const leaf = await fetchLeaf(next.leaf);
+    setLeafId(wantedLeaf);
+    const leaf = await fetchLeaf(wantedLeaf);
     if (leaf === "stale") return;
     if (leaf === "failed") {
       // Keep showing what was on screen; the message says what went wrong.
@@ -77,14 +93,27 @@ export function App() {
       }
       return;
     }
-    const startValues = experimentParams(next, leaf);
+    // The experiment's starting values come from its own leaf, even when a link shows it on another leaf.
+    let startLeaf = leaf;
+    if (wantedLeaf !== next.leaf) {
+      const token = loadCount.current;
+      try {
+        startLeaf = await loadLeaf(next.leaf);
+      } catch {
+        // Fall back to the values of the leaf being shown.
+      }
+      if (loadCount.current !== token) return;
+    }
+    const startValues = experimentParams(next, startLeaf);
+    const shownValues: Params = shared ? { ...startValues, ...shared.changes } : startValues;
     setLoaded(leaf);
     setFileName(null);
-    setParams(startValues);
+    setParams(shownValues);
     setBaseline(startValues);
+    setExperimentStart(startValues);
     setStopAt(next.runFor);
     setPicked(null);
-    target.load(leaf.spec, startValues);
+    target.load(leaf.spec, shownValues);
   }
 
   async function chooseLeaf(id: string) {
@@ -136,7 +165,7 @@ export function App() {
   // Load the first experiment once the engine exists.
   useEffect(() => {
     if (!engine) return;
-    void chooseExperiment(findExperiment(FIRST_EXPERIMENT), engine);
+    void chooseExperiment(findExperiment(firstExperimentId), engine, initialShare);
     return () => {
       loadCount.current++;
     };
@@ -161,6 +190,36 @@ export function App() {
       },
     });
   }, [engine]);
+
+  // The page address always describes what is on screen, so it can be copied or bookmarked.
+  // A leaf the user opened or drew can't be put in a link; experiment and values still are.
+  const leafShareable = fileName === null && LEAVES.some((l) => l.id === leafId);
+  const shareText = useMemo(
+    () => encodeShare({
+      experiment: experimentId,
+      leaf: leafShareable ? leafId : "",
+      changes: diffParams(params, experimentStart),
+      view: diffView(view),
+    }),
+    [experimentId, leafId, leafShareable, params, experimentStart, view],
+  );
+
+  useEffect(() => {
+    if (!loaded) return; // until the first leaf is up, params are not the real values yet
+    const timer = window.setTimeout(() => {
+      try {
+        window.history.replaceState(null, "", `#${shareText}`);
+      } catch {
+        // Some embedded pages do not allow changing the address; the link is just not kept up to date.
+      }
+    }, HASH_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [loaded, shareText]);
+
+  function keepSnapshot(draft: SnapshotDraft) {
+    const id = nextSnapshotId.current++;
+    setSnapshots((list) => (list.length >= MAX_SNAPSHOTS ? list : [...list, { id, ...draft }]));
+  }
 
   const ready = engine !== null && loaded !== null;
 
@@ -190,7 +249,13 @@ export function App() {
           onSpeed={setSpeed}
           onStopAt={setStopAt}
         />
-        <ViewPanel engine={engine} view={view} onChange={setView} />
+        <div className="stage-lower">
+          <ViewPanel engine={engine} view={view} onChange={setView} />
+          <SnapshotStrip
+            snapshots={snapshots}
+            onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
+          />
+        </div>
       </div>
 
       <aside className="side">
@@ -230,6 +295,19 @@ export function App() {
         />
         <ParamPanel params={params} baseline={baseline} onChange={changeParams} />
         <Inspector engine={engine} picked={picked} />
+        <SavePanel
+          engine={engine}
+          experiment={experiment}
+          fileName={fileName}
+          params={params}
+          baseline={baseline}
+          shareText={shareText}
+          leafShareable={leafShareable}
+          ready={ready}
+          snapshotCount={snapshots.length}
+          maxSnapshots={MAX_SNAPSHOTS}
+          onKeepSnapshot={keepSnapshot}
+        />
       </aside>
     </div>
   );

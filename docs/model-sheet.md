@@ -93,7 +93,28 @@ The sink's rate of 100 keeps steps near 0.03 whatever the tolerance.
 
 With `transport = 0` the MDX facilitated-diffusion demos are this model: MDX "Auxin Transport" × wall value = our `D × pd`.
 
+## Growth and division (`src/core/growth/vleaf.ts`)
+
+From VirtualLeaf's `mesh.cpp` (DisplaceNodes, InsertNode), `cell.cpp` (DivideOverAxis, DivideWalls) and `PATPD.cpp` (CellHouseKeeping). One step:
+
+1. **Sweep.** Every node, in random order, tries a move drawn from a square of width `mc_stepsize` (0.4). Energy = Σ cells (area − target area)² + `lambda_length` (100) × Σ cell edges w·(length − L0)², with L0 the node target spacing and w = `rel_perimeter_stiffness` (2) on the leaf's outer edge, else 1. A move is rejected if it makes a cell cross itself, kept if the energy drops, and otherwise kept with chance exp(−ΔE / T), T = 1.
+2. **Wall yielding.** An edge longer than `yielding_threshold` (4) × L0 gets a node at its midpoint.
+3. **Only if the sweep released less than `energy_threshold` (1000):** growth and division, then `rd_dt` (10) of chemistry. Time does not pass while the tissue is still settling.
+
+Growth: only margin cells raise their target area, per step: `mu` (1.4) if `rho1` < Z < `rho0`; `nu` (1) if Z < `c0`; else `gamma` (0.2). Plus `cell_expansion_rate`·A / (`vessel_expansion_rate` + A) when A > `vessel_inh_level` and Z > 0.
+
+Division: a cell divides when its area exceeds 2 × base area, across its short axis through the centroid.
+- Both daughters keep the parent's A, P and Z and its zone; the target area is halved.
+- A neighbour's wall cut by the division is split; its PIN (both faces) and PD are shared by length.
+- The new wall starts with PIN = PD = 0 and gets one extra node per 4·L0 of length.
+- A cut within `collapse_node_threshold` (0.05) of an existing node reuses that node.
+- Sink and source marks live on walls (`wall.sink`, `wall.source`), so they survive splitting.
+
+Check: from `PATPD_size3_0h.xml`, 2 h 30 gives 63–64 cells (VirtualLeaf's saved leaf: 64) and leaf area within 3%. Run `npx tsx tools/grow.ts`.
+
 ## Rules for changes
+
+- After any change to cells, walls or rings: `VleafMechanics.rebuild()` and `Simulation.rebuild()`; `checkTissue` and `checkTopology` must return nothing.
 
 - Do not add a wall-length factor to the flux in VirtualLeaf mode. It was removed from `PATPD.cpp` on purpose (4/14/22).
 - `pd` is one value per wall. Never let the two sides differ.

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { GROUP_LABELS, PARAM_DEFS, TOML_SECTIONS, type ParamDef, type ParamGroup, type Params } from "../core/params";
+import { paramsToToml } from "../app/exportData";
+import { GROUP_LABELS, PARAM_DEFS, type ParamDef, type ParamGroup, type Params } from "../core/params";
 import { NumberField } from "./NumberField";
 import { sig } from "./format";
 
@@ -23,16 +24,6 @@ function positionToValue(def: ParamDef, position: number): number {
   return Number(value.toPrecision(4));
 }
 
-function tomlNumber(value: number): string {
-  return Number.isInteger(value) ? value.toFixed(1) : String(value);
-}
-
-function toToml(params: Params): string {
-  return Object.entries(TOML_SECTIONS)
-    .map(([section, keys]) => `[${section}]\n${keys.map((k) => `${k} = ${tomlNumber(params[k])}`).join("\n")}`)
-    .join("\n\n") + "\n";
-}
-
 interface ParamPanelProps {
   params: Params;
   /** The values the current experiment started with. */
@@ -50,7 +41,7 @@ export function ParamPanel({ params, baseline, onChange }: ParamPanelProps) {
   async function copyToml() {
     let outcome: "yes" | "failed" = "yes";
     try {
-      await navigator.clipboard.writeText(toToml(params));
+      await navigator.clipboard.writeText(paramsToToml(params));
     } catch {
       outcome = "failed";
     }
