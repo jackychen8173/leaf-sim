@@ -151,8 +151,8 @@ export function App() {
     if (!engine) return;
     let previous = -1;
     return engine.listen({
-      geometry() {
-        previous = -1;
+      geometry(geometry) {
+        if (geometry.fresh) previous = -1;
       },
       frame(frame) {
         const stop = stopAtRef.current;

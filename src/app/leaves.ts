@@ -1,5 +1,6 @@
 // Builds a tissue from a LeafSpec. Used by the worker (and by tests).
 
+import { MECH_DEFAULTS, mechParamsFromVleaf, type MechParams } from "../core/growth/vleaf";
 import type { Params } from "../core/params";
 import { VLEAF_SOLVER, TISSUE_SOLVER } from "../core/rk45";
 import type { SimOptions } from "../core/sim";
@@ -15,14 +16,19 @@ export interface BuiltLeaf {
   slice: number;
   /** Whether y grows upward in this tissue (see Geometry.yUp). */
   yUp: boolean;
+  /** Growth settings, when the leaf grows (VirtualLeaf mechanics). */
+  mech?: MechParams;
 }
 
 export function buildLeaf(spec: LeafSpec): BuiltLeaf {
   switch (spec.kind) {
     case "vleaf": {
-      const tissue = parseVleafXml(spec.xml).tissue;
+      const parsed = parseVleafXml(spec.xml);
+      const tissue = parsed.tissue;
       tissue.time = 0;
-      return { tissue, simOptions: { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true }, slice: 10, yUp: false };
+      const mech = spec.grow && tissue.nodeTargetLength > 0 && tissue.baseArea > 0
+        ? { ...MECH_DEFAULTS, ...mechParamsFromVleaf(parsed.params) } : undefined;
+      return { mech, tissue, simOptions: { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true }, slice: 10, yUp: false };
     }
     case "strip":
       return { tissue: makeRectangle(spec.options), simOptions: { solver: TISSUE_SOLVER, h0: 0.5 }, slice: 5, yUp: true };

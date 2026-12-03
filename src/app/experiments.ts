@@ -11,6 +11,8 @@ export interface LeafChoice {
   /** One line saying what this leaf is. */
   note: string;
   /** A VirtualLeaf file under public/leaves/, or a generated tissue. */
+  /** Run VirtualLeaf growth and division on this leaf. */
+  grow?: boolean;
   source: { file: string } | { generated: "strip" | "semicircle" | "mdxGrid" };
 }
 
@@ -22,6 +24,7 @@ export const LEAVES: LeafChoice[] = [
   { id: "hex", label: "Hexagonal grid, 10 × 10", note: "100 hexagonal cells from the VirtualLeaf leaf files.", source: { file: "PATPD-hexagonalgrid-10x10.xml" } },
   { id: "small-128", label: "Young leaf, 128 cells", note: "The smaller starting leaf used for the growth runs, held at fixed size here.", source: { file: "PATPD_size5_0h_allzones.xml" } },
   { id: "small-32", label: "Young leaf, 32 cells", note: "The smallest starting leaf (PATPD_size3_0h), held at fixed size here.", source: { file: "PATPD_size3_0h.xml" } },
+  { id: "grow-32", label: "Growing leaf, from 32 cells", grow: true, note: "Starts as the 32-cell leaf (PATPD_size3_0h) and grows as in VirtualLeaf: margin cells enlarge, and a cell divides when it reaches twice its starting size.", source: { file: "PATPD_size3_0h.xml" } },
   { id: "strip", label: "Long leaf, 40 × 12", note: "Corn-style strip from the tissue-simulator runs: five sources along the tip, sink at the base.", source: { generated: "strip" } },
   { id: "semicircle", label: "Half-disc leaf", note: "500 cells in rings, sources on the arc, sink along the flat base (tissue-simulator).", source: { generated: "semicircle" } },
   { id: "mdx", label: "MDX grid, 11 × 9", note: "The square grid of MDX Mitchison demo 10: source row on top, sink row at the bottom.", source: { generated: "mdxGrid" } },
@@ -68,6 +71,8 @@ export const EXPERIMENTS: Experiment[] = [
   { id: "square", label: "Square grid", figure: "Supp. Fig. S2C", group: "paper", leaf: "square", base: "file", changes: {}, runFor: 7 * HOUR,
     note: "The same model on equal square cells, to show the pattern does not depend on cell shape." },
 
+  { id: "growing", label: "Growing leaf", figure: "VirtualLeaf growth", group: "other", leaf: "grow-32", base: "file", changes: {}, runFor: 10 * HOUR,
+    note: "The 32-cell leaf growing and dividing as in VirtualLeaf, with the values saved in its file (T = 1). Growth is partly random, so two runs differ in detail." },
   { id: "vleaf-defaults", label: "VirtualLeaf file defaults", figure: "PATPD_size3_0h.xml", group: "other", leaf: "small-32", base: "file", changes: {}, runFor: 10 * HOUR,
     note: "The values saved in the smallest leaf file (T = 1), on a fixed-size leaf." },
   { id: "strip", label: "Long corn-style leaf", figure: "tissue-simulator", group: "other", leaf: "strip", base: "default", changes: {}, runFor: 3000,
@@ -105,13 +110,13 @@ async function fetchLeaf(id: string): Promise<LoadedLeaf> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`Could not load the leaf file ${choice.source.file} (${response.status}).`);
   const xml = await response.text();
-  return leafFromXml(choice.source.file, xml);
+  return leafFromXml(choice.source.file, xml, choice.grow);
 }
 
 /** Prepare a leaf from VirtualLeaf XML text (bundled file or one the user opened). */
-export function leafFromXml(name: string, xml: string): LoadedLeaf {
+export function leafFromXml(name: string, xml: string, grow = false): LoadedLeaf {
   const parsed = parseVleafXml(xml);
-  return { spec: { kind: "vleaf", name, xml }, fileParams: paramsFromVleaf(parsed.params) };
+  return { spec: grow ? { kind: "vleaf", name, xml, grow: true } : { kind: "vleaf", name, xml }, fileParams: paramsFromVleaf(parsed.params) };
 }
 
 /** The parameter values an experiment starts with. */

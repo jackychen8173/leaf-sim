@@ -5,7 +5,8 @@ import type { GridOptions } from "../tissues/grid";
 
 /** Which leaf to build. File-based leaves are fetched on the page and sent as text. */
 export type LeafSpec =
-  | { kind: "vleaf"; name: string; xml: string }
+  /** grow = run VirtualLeaf mechanics (the leaf enlarges and its cells divide) with the growth values saved in the file. */
+  | { kind: "vleaf"; name: string; xml: string; grow?: boolean }
   | { kind: "strip"; options?: Partial<GridOptions> }
   | { kind: "semicircle"; options?: Partial<GridOptions> }
   | { kind: "mdxGrid" };
@@ -14,6 +15,8 @@ export type LeafSpec =
 export interface Geometry {
   /** Goes up by one each time the geometry changes. Frames carry the version they belong to. */
   version: number;
+  /** true for a newly loaded leaf, false for the same leaf after growth or division. */
+  fresh: boolean;
   nodeX: Float32Array;
   nodeY: Float32Array;
   cells: GeometryCell[];

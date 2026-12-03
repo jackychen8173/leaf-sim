@@ -112,7 +112,9 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
     const acceptGeometry = (g: Geometry): void => {
       geometry = g;
       if (frame && frame.geometryVersion !== g.version) frame = null;
-      if (g.version !== fittedVersion) fit();
+      if (g.fresh) userMoved = false;
+      // A growing leaf sends new geometry all the time: keep it in view unless the user has zoomed or panned.
+      if (g.version !== fittedVersion && (g.fresh || !userMoved)) fit();
     };
     if (engine.geometry) acceptGeometry(engine.geometry);
     if (engine.frame && geometry && engine.frame.geometryVersion === geometry.version) frame = engine.frame;

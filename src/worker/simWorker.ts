@@ -3,6 +3,7 @@
 
 import { buildLeaf } from "../app/leaves";
 import type { Frame, FromWorker, Geometry, ToWorker } from "../app/protocol";
+import { VleafMechanics } from "../core/growth/vleaf";
 import type { Params } from "../core/params";
 import { Simulation } from "../core/sim";
 import { OUTSIDE, boundaryFlags, cellCentroid, sinkWeights, wallMidpoint } from "../core/tissue";
@@ -11,6 +12,8 @@ const post = (message: FromWorker, transfer: Transferable[] = []) =>
   (self as unknown as DedicatedWorkerGlobalScope).postMessage(message, transfer);
 
 let sim: Simulation | null = null;
+let mech: VleafMechanics | null = null;
+let fresh = true;
 let slice = 10;
 let yUp = false;
 let geometryVersion = 0;
@@ -37,6 +40,7 @@ function makeGeometry(): Geometry {
   }
   return {
     version: geometryVersion,
+    fresh,
     nodeX: Float32Array.from(t.nodeX),
     nodeY: Float32Array.from(t.nodeY),
     cells: t.cells.map((cell, i) => {
@@ -76,6 +80,24 @@ function postFrame(): void {
   ]);
 }
 
+/**
+ * One step of at most dt simulated seconds. On a growing leaf this is one VirtualLeaf step:
+ * a sweep of node moves, wall yielding, then (only when the tissue is near rest) growth,
+ * division and rd_dt of chemistry. Returns the simulated time that passed (0 while the tissue settles).
+ */
+function advanceOnce(dt: number): number {
+  const s = sim!;
+  if (!mech) { s.advance(dt); return dt; }
+  const dh = mech.sweep();
+  let changed = mech.insertNodes() > 0;
+  const settled = -dh < mech.p.energy_threshold;
+  if (settled && mech.houseKeeping() > 0) changed = true;
+  if (changed) s.rebuild();
+  if (!settled) return 0;
+  s.advance(mech.p.rd_dt);
+  return mech.p.rd_dt;
+}
+
 function postStatus(): void {
   post({ type: "status", running, rate });
 }
@@ -111,8 +133,7 @@ function tick(): void {
     while (performance.now() - now < WORK_MS) {
       const want = stepping ? stepBudget : owed;
       if (want < 1e-9) break;
-      const dt = Math.min(slice, want);
-      sim.advance(dt);
+      const dt = advanceOnce(Math.min(slice, want));
       if (stepping) stepBudget -= dt; else owed -= dt;
     }
   } catch (err) {
@@ -123,7 +144,8 @@ function tick(): void {
   }
   const advanced = sim.time - t0;
   const spent = (performance.now() - now) / 1000;
-  if (advanced > 0) {
+  if (advanced > 0 || mech) {
+    if (mech) { geometryVersion++; fresh = false; post({ type: "geometry", geometry: makeGeometry() }); }
     if (spent > 0) rate = 0.8 * rate + 0.2 * (advanced / Math.max(spent, 0.016));
     postFrame();
     postStatus();
@@ -143,6 +165,8 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
         stop();
         const built = buildLeaf(msg.leaf);
         sim = new Simulation(built.tissue, msg.params, built.simOptions);
+        mech = built.mech ? new VleafMechanics(built.tissue, built.mech, 1) : null;
+        fresh = true;
         slice = built.slice;
         yUp = built.yUp;
         geometryVersion++;

@@ -73,8 +73,10 @@ export function useEngine(): EngineState {
     });
     const off = created.listen({
       geometry(geometry) {
-        frames.cancel();
         setCellCount(geometry.cells.length);
+        // A growing leaf sends new geometry with every frame; only a newly loaded leaf restarts the clock.
+        if (!geometry.fresh) return;
+        frames.cancel();
         setTime(0);
         setSteps(0);
       },
