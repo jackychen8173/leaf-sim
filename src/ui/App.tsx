@@ -10,8 +10,8 @@ import { ParamPanel } from "./ParamPanel";
 import { RunBar } from "./RunBar";
 import { SavePanel, type SnapshotDraft } from "./SavePanel";
 import { SnapshotStrip, type Snapshot } from "./SnapshotStrip";
-import { ViewPanel } from "./ViewPanel";
-import { errorMessage } from "./format";
+import { Legend, ViewPanel } from "./ViewPanel";
+import { clockText, errorMessage } from "./format";
 import { DEFAULT_VIEW, type Picked, type ViewOptions } from "./types";
 import { useEngine } from "./useEngine";
 
@@ -225,40 +225,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="stage">
-        <div className="leaf-area">
-          {ready ? (
-            <LeafCanvas engine={engine} view={view} picked={picked} onPick={setPicked} />
-          ) : (
-            <p className="leaf-message">{loadError ?? "Loading leaf…"}</p>
-          )}
-          {ready && loading && <p className="leaf-message leaf-message-over">Loading leaf…</p>}
-        </div>
-        <RunBar
-          running={running}
-          time={time}
-          rate={rate}
-          cellCount={cellCount}
-          speed={speed}
-          stopAt={stopAt}
-          suggestedStop={experiment.runFor}
-          disabled={!ready}
-          onPlayPause={playPause}
-          onStep={() => engine?.step(600)}
-          onRestart={restart}
-          onSpeed={setSpeed}
-          onStopAt={setStopAt}
-        />
-        <div className="stage-lower">
-          <ViewPanel engine={engine} view={view} onChange={setView} />
-          <SnapshotStrip
-            snapshots={snapshots}
-            onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
-          />
-        </div>
-      </div>
-
-      <aside className="side">
+      <section className="side" aria-label="Controls">
         {error && (
           <div className="notice" role="alert">
             <p>{error}</p>
@@ -281,34 +248,72 @@ export function App() {
         )}
         <header className="side-head">
           <h1>Leaf vein simulator</h1>
-          <p className="lede">Auxin, PIN and plasmodesmata in a young leaf, after Holloway, Eiriksson and Wenzel (2025).</p>
+          <p className="lede">Three steps. Nothing here can break anything.</p>
         </header>
         <ExperimentList
           selectedId={experimentId}
           onSelect={(next) => { if (engine) void chooseExperiment(next, engine); }}
-        />
-        <LeafPicker
-          leafId={leafId}
-          fileName={fileName}
-          onChooseLeaf={(id) => void chooseLeaf(id)}
-          onOpenFile={openFile}
-        />
+        >
+          <LeafPicker
+            leafId={leafId}
+            fileName={fileName}
+            onChooseLeaf={(id) => void chooseLeaf(id)}
+            onOpenFile={openFile}
+          />
+        </ExperimentList>
         <ParamPanel params={params} baseline={baseline} onChange={changeParams} />
-        <Inspector engine={engine} picked={picked} />
-        <SavePanel
-          engine={engine}
-          experiment={experiment}
-          fileName={fileName}
-          params={params}
-          baseline={baseline}
-          shareText={shareText}
-          leafShareable={leafShareable}
-          ready={ready}
-          snapshotCount={snapshots.length}
-          maxSnapshots={MAX_SNAPSHOTS}
-          onKeepSnapshot={keepSnapshot}
-        />
-      </aside>
+        <RunBar
+          running={running}
+          rate={rate}
+          speed={speed}
+          stopAt={stopAt}
+          suggestedStop={experiment.runFor}
+          disabled={!ready}
+          onPlayPause={playPause}
+          onStep={() => engine?.step(600)}
+          onRestart={restart}
+          onSpeed={setSpeed}
+          onStopAt={setStopAt}
+        >
+          <SavePanel
+            engine={engine}
+            experiment={experiment}
+            fileName={fileName}
+            params={params}
+            baseline={baseline}
+            shareText={shareText}
+            leafShareable={leafShareable}
+            ready={ready}
+            snapshotCount={snapshots.length}
+            maxSnapshots={MAX_SNAPSHOTS}
+            onKeepSnapshot={keepSnapshot}
+          />
+        </RunBar>
+      </section>
+
+      <section className="stage" aria-label="Leaf">
+        <div className="stage-head">
+          <p>{fileName ? `${fileName} · ${cellCount} cells` : `${experiment.label} · ${cellCount} cells`}</p>
+          <p className="clock"><span className="sr-only">Simulated time: </span>{clockText(time)}</p>
+        </div>
+        <div className="leaf-area">
+          {ready ? (
+            <LeafCanvas engine={engine} view={view} picked={picked} onPick={setPicked} />
+          ) : (
+            <p className="leaf-message">{loadError ?? "Loading leaf…"}</p>
+          )}
+          {ready && loading && <p className="leaf-message leaf-message-over">Loading leaf…</p>}
+          <Inspector engine={engine} picked={picked} onClose={() => setPicked(null)} />
+        </div>
+        <div className="stage-foot">
+          <Legend showHint={picked === null} />
+          <ViewPanel engine={engine} view={view} onChange={setView} />
+          <SnapshotStrip
+            snapshots={snapshots}
+            onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
+          />
+        </div>
+      </section>
     </div>
   );
 }

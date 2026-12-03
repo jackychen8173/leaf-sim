@@ -55,8 +55,7 @@ export function LeafPicker({ leafId, fileName, onChooseLeaf, onOpenFile }: LeafP
   }
 
   return (
-    <section className="section" aria-labelledby="leaf-heading">
-      <h2 id="leaf-heading">Leaf</h2>
+    <section className="leaf-picker" aria-label="Leaf shape">
       <div className="field">
         <label htmlFor="leaf-select" className="field-label">Leaf shape</label>
         <select id="leaf-select" className="select" value={fileName ? FILE_VALUE : leafId} onChange={handleSelect}>

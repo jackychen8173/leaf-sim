@@ -60,8 +60,7 @@ export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
             {t.label}
           </label>
         ))}
-      </div>
-      <div className="view-row">
+        <span className="view-break" aria-hidden="true" />
         {SCALES.map((s) => (
           <div key={s.key} className="inline-field">
             <label htmlFor={`view-${s.key}`}>{s.label}</label>
@@ -76,13 +75,20 @@ export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
         ))}
         <button type="button" className="btn btn-small" onClick={fitColours}>Fit colours to this moment</button>
       </div>
-      <ul className="legend">
-        <li><span className="swatch swatch-ramp" aria-hidden="true" />auxin in each cell</li>
-        <li><span className="swatch swatch-line swatch-red" aria-hidden="true" />PIN on a wall (drawn on the side of the cell that owns it)</li>
-        <li><span className="swatch swatch-line swatch-blue" aria-hidden="true" />plasmodesmata</li>
-        <li><span className="swatch swatch-line swatch-amber" aria-hidden="true" />auxin source zone</li>
-        <li><span className="swatch swatch-chip" aria-hidden="true"><span className="swatch-dash" /></span>sink</li>
-      </ul>
     </div>
+  );
+}
+
+/** What the colours in the leaf mean, in one row, with a hint at the end while nothing is picked. */
+export function Legend({ showHint }: { showHint: boolean }) {
+  return (
+    <ul className="legend">
+      <li><span className="sw sw-box" aria-hidden="true" />green: auxin</li>
+      <li><span className="sw sw-line sw-red" aria-hidden="true" />red: PIN</li>
+      <li><span className="sw sw-line sw-blue" aria-hidden="true" />blue: plasmodesmata</li>
+      <li><span className="sw sw-line sw-amber" aria-hidden="true" />amber edge: auxin source</li>
+      <li><span className="sw sw-line sw-dotted" aria-hidden="true" />dotted: sink</li>
+      {showHint && <li className="legend-hint">Click a cell or wall to read its values</li>}
+    </ul>
   );
 }

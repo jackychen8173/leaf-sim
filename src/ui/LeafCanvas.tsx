@@ -271,7 +271,7 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
       let visible = true;
       try { visible = canvas.matches(":focus-visible"); } catch { /* old browser: always show */ }
       if (visible) {
-        canvas.style.outline = "2px solid #7fd0ff";
+        canvas.style.outline = "2px solid #e2a23b";
         canvas.style.outlineOffset = "-2px";
       }
     };

@@ -7,22 +7,22 @@
   padding: 0;
   border: 1px solid var(--ink);
   border-radius: 3px;
-  background: var(--panel);
+  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.4;
 }
-.se-dialog::backdrop { background: rgba(23, 32, 27, 0.55); }
+.se-dialog::backdrop { background: rgba(35, 31, 27, 0.6); }
 
-.se-head { padding: 16px 20px 0; }
+.se-head { padding: 18px 24px 0; }
 .se-head h2 { margin-bottom: 12px; }
 
 .se-body {
   display: grid;
   grid-template-columns: 520px minmax(0, 1fr);
   gap: 24px;
-  padding: 4px 20px 16px;
+  padding: 4px 24px 18px;
   align-items: start;
 }
 
@@ -33,7 +33,7 @@
   aspect-ratio: 1;
   background: var(--leaf-bg);
   border: 1px solid var(--rule);
-  border-radius: 2px;
+  border-radius: 3px;
   touch-action: none;
   cursor: default;
 }
@@ -53,26 +53,31 @@
 .se-key-sink { border: 2px dashed #ffffff; }
 
 .se-steps { min-width: 0; }
-.se-step + .se-step { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--rule); }
-.se-step h3 { margin-bottom: 8px; font-family: var(--font-head); font-size: 16px; font-weight: 600; }
+.se-step + .se-step { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ink); }
+.se-step h3 { margin-bottom: 8px; font-family: var(--font-head); font-size: 18px; font-weight: 600; }
 .se-step .help { margin-top: 8px; margin-bottom: 0; }
 .se-step .help + .btn { margin-top: 8px; }
 
-.se-toggle[aria-pressed="true"] { background: var(--selected); border-color: var(--accent); }
+.se-toggle[aria-pressed="true"],
+.se-toggle[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
 
-.se-tools { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.se-tools { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
 .se-tools:disabled { color: var(--muted); }
 .se-tools:disabled .check { cursor: default; }
 
-.se-message { min-height: 1.4em; margin-top: 14px; font-size: 14px; color: var(--muted); }
+.se-message { min-height: 1.4em; margin-top: 14px; font-size: 15px; color: var(--muted); }
 .se-message.problem { color: var(--warn); }
 
 .se-foot {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 20px;
-  border-top: 1px solid var(--rule);
+  padding: 14px 24px;
+  border-top: 2px solid var(--ink);
 }
 .se-why { flex: 1; min-width: 0; }
 

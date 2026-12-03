@@ -169,8 +169,9 @@ export function SavePanel(props: SavePanelProps) {
   const full = props.snapshotCount >= props.maxSnapshots;
 
   return (
-    <section className="section" aria-labelledby="save-heading">
-      <h2 id="save-heading">Save and share</h2>
+    <details className="more">
+      <summary>Save and share</summary>
+      <div className="more-body">
 
       <div className="save-item">
         <div className="button-row">
@@ -235,6 +236,7 @@ export function SavePanel(props: SavePanelProps) {
       </div>
 
       <p className="problem" role="status">{message ?? ""}</p>
-    </section>
+      </div>
+    </details>
   );
 }

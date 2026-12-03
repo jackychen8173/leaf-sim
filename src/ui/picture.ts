@@ -1,6 +1,6 @@
 // Helpers for the "Save and share" panel: find the leaf canvas, add a caption under it, hand a file to the browser.
 
-const FONT = `"Atkinson Hyperlegible", system-ui, sans-serif`;
+const FONT = `"Golos Text Variable", system-ui, sans-serif`;
 
 /** The canvas the leaf is drawn on, or null before the leaf has loaded. */
 export function findLeafCanvas(): HTMLCanvasElement | null {

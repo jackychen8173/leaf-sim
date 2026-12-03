@@ -1,4 +1,4 @@
-import { useEffect, type ChangeEvent } from "react";
+import { useEffect, type ChangeEvent, type ReactNode } from "react";
 import { formatTime } from "../app/experiments";
 
 const SPEEDS: { value: number; label: string }[] = [
@@ -10,9 +10,7 @@ const SPEEDS: { value: number; label: string }[] = [
 
 interface RunBarProps {
   running: boolean;
-  time: number;
   rate: number;
-  cellCount: number;
   speed: number;
   /** Where the run stops by itself, in simulated seconds, or null for never. */
   stopAt: number | null;
@@ -24,10 +22,12 @@ interface RunBarProps {
   onRestart(): void;
   onSpeed(speed: number): void;
   onStopAt(stopAt: number | null): void;
+  /** Shown under the controls (the "Save and share" part). */
+  children?: ReactNode;
 }
 
 export function RunBar(props: RunBarProps) {
-  const { running, time, rate, cellCount, speed, stopAt, suggestedStop, disabled } = props;
+  const { running, rate, speed, stopAt, suggestedStop, disabled } = props;
   const { onPlayPause } = props;
 
   // Space plays and pauses, unless the user is typing or on a control that uses Space itself.
@@ -49,23 +49,21 @@ export function RunBar(props: RunBarProps) {
   const slow = running && (speed === Infinity || rate < 0.8 * speed);
 
   return (
-    <div className="runbar">
-      <div className="runbar-row">
-        <button type="button" className="btn btn-primary" onClick={props.onPlayPause} disabled={disabled}>
-          {running ? (
-            <svg className="btn-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <rect x="1.5" y="1" width="3" height="10" fill="currentColor" />
-              <rect x="7.5" y="1" width="3" height="10" fill="currentColor" />
-            </svg>
-          ) : (
-            <svg className="btn-icon" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-              <path d="M2 1 L11 6 L2 11 Z" fill="currentColor" />
-            </svg>
-          )}
+    <section className="step step-run" aria-labelledby="run-heading">
+      <div className="step-head">
+        <h2 id="run-heading">3. Watch it run</h2>
+        <p className="run-note muted" role="status">
+          {slow ? `running at about ${formatTime(rate)} per second` : ""}
+        </p>
+      </div>
+      <div className="run-row">
+        <button type="button" className="btn btn-play" onClick={props.onPlayPause} disabled={disabled}>
           {running ? "Pause" : "Play"}
         </button>
+        <button type="button" className="btn" onClick={props.onRestart} disabled={disabled}>Start again</button>
         <button type="button" className="btn" onClick={props.onStep} disabled={disabled}>Step 10 min</button>
-        <button type="button" className="btn" onClick={props.onRestart} disabled={disabled}>Restart</button>
+      </div>
+      <div className="run-row run-sub">
         <div className="inline-field">
           <label htmlFor="speed-select">Speed</label>
           <select
@@ -79,15 +77,7 @@ export function RunBar(props: RunBarProps) {
             ))}
           </select>
         </div>
-        <div className="time" aria-label="Simulated time">{formatTime(time)}</div>
-      </div>
-      <div className="runbar-row runbar-sub">
-        <span className="muted small">
-          {cellCount} cells
-          {slow ? ` · running at about ${formatTime(rate)} per second` : ""}
-        </span>
-        <span className="spacer" />
-        <label className="check small" htmlFor="stop-at">
+        <label className="check" htmlFor="stop-at">
           <input
             id="stop-at"
             type="checkbox"
@@ -97,6 +87,7 @@ export function RunBar(props: RunBarProps) {
           Stop at {formatTime(suggestedStop)}
         </label>
       </div>
-    </div>
+      {props.children}
+    </section>
   );
 }

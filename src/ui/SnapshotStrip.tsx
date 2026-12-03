@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import "./share.css";
 
 export interface Snapshot {
@@ -40,34 +41,40 @@ export function SnapshotStrip({ snapshots, onRemove }: SnapshotStripProps) {
             <button type="button" className="snapshot-thumb" onClick={() => setOpenId(s.id)}>
               <img src={s.url} alt={s.lines.join(". ")} />
             </button>
-            <p className="snapshot-caption small">
-              <strong>{s.lines[0]}</strong>
-              <br />
-              {s.lines.slice(1).join(" ")}
-            </p>
-            <button type="button" className="link-btn small" onClick={() => onRemove(s.id)}>Remove</button>
+            <div className="snapshot-body">
+              <p className="snapshot-caption">
+                <strong>{s.lines[0]}</strong>
+                <br />
+                {s.lines.slice(1).join(" ")}
+              </p>
+              <button type="button" className="link-btn" onClick={() => onRemove(s.id)}>Remove</button>
+            </div>
           </li>
         ))}
       </ul>
 
-      <dialog
-        ref={dialogRef}
-        className="snapshot-dialog"
-        aria-label={open ? open.lines[0] : "Snapshot"}
-        onClose={() => setOpenId(null)}
-      >
-        {open && (
-          <>
-            <img src={open.url} alt={open.lines.join(". ")} />
-            <p className="snapshot-caption">
-              <strong>{open.lines[0]}</strong>
-              <br />
-              {open.lines.slice(1).join(" ")}
-            </p>
-            <button type="button" className="btn" onClick={() => setOpenId(null)}>Close</button>
-          </>
-        )}
-      </dialog>
+      {/* Rendered in the page body so it takes the page colours, not the dark leaf area's. */}
+      {createPortal(
+        <dialog
+          ref={dialogRef}
+          className="snapshot-dialog"
+          aria-label={open ? open.lines[0] : "Snapshot"}
+          onClose={() => setOpenId(null)}
+        >
+          {open && (
+            <>
+              <img src={open.url} alt={open.lines.join(". ")} />
+              <p className="snapshot-caption">
+                <strong>{open.lines[0]}</strong>
+                <br />
+                {open.lines.slice(1).join(" ")}
+              </p>
+              <button type="button" className="btn" onClick={() => setOpenId(null)}>Close</button>
+            </>
+          )}
+        </dialog>,
+        document.body,
+      )}
     </section>
   );
 }

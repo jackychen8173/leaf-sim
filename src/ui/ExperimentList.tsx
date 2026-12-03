@@ -1,48 +1,64 @@
+import type { ReactNode } from "react";
 import { EXPERIMENTS, type Experiment } from "../app/experiments";
 
 interface ExperimentListProps {
   selectedId: string;
   onSelect(experiment: Experiment): void;
+  /** Shown inside "More experiments and leaves", under the extra experiments (the leaf picker). */
+  children?: ReactNode;
 }
 
-const GROUPS: { group: Experiment["group"]; title: string }[] = [
-  { group: "paper", title: "From the paper" },
-  { group: "other", title: "Other set-ups" },
+/** The six experiments shown first, with the short names used on the buttons. */
+const FIRST_SIX: { id: string; name: ReactNode }[] = [
+  { id: "normal", name: "Normal leaf" },
+  { id: "npa-moderate", name: "With NPA" },
+  { id: "pd-only", name: "No PIN transport" },
+  { id: "cals3", name: <i>cals3</i> },
+  { id: "gsl8", name: <i>gsl8</i> },
+  { id: "growing", name: "Growing leaf" },
 ];
 
-export function ExperimentList({ selectedId, onSelect }: ExperimentListProps) {
+const FIRST_IDS = new Set(FIRST_SIX.map((e) => e.id));
+
+export function ExperimentList({ selectedId, onSelect, children }: ExperimentListProps) {
+  const chosen = EXPERIMENTS.find((e) => e.id === selectedId);
+  const first = FIRST_SIX.flatMap((f) => {
+    const experiment = EXPERIMENTS.find((e) => e.id === f.id);
+    return experiment ? [{ experiment, name: f.name }] : [];
+  });
+  const others = EXPERIMENTS.filter((e) => !FIRST_IDS.has(e.id));
+
+  function button(experiment: Experiment, name: ReactNode) {
+    const selected = experiment.id === selectedId;
+    return (
+      <button
+        key={experiment.id}
+        type="button"
+        className="btn choice"
+        aria-pressed={selected}
+        onClick={() => onSelect(experiment)}
+      >
+        {name}
+      </button>
+    );
+  }
+
   return (
-    <section className="section" aria-labelledby="experiments-heading">
-      <h2 id="experiments-heading">Experiment</h2>
-      <div role="radiogroup" aria-labelledby="experiments-heading">
-        {GROUPS.map(({ group, title }) => (
-          <div key={group} className="exp-group">
-            <h3 className="group-title">{title}</h3>
-            <ul className="exp-list">
-              {EXPERIMENTS.filter((e) => e.group === group).map((e) => {
-                const selected = e.id === selectedId;
-                return (
-                  <li key={e.id} className={selected ? "exp-row is-selected" : "exp-row"}>
-                    <input
-                      className="exp-radio"
-                      type="radio"
-                      name="experiment"
-                      id={`experiment-${e.id}`}
-                      checked={selected}
-                      onChange={() => onSelect(e)}
-                    />
-                    <label className="exp-label" htmlFor={`experiment-${e.id}`}>
-                      <span className="exp-name">{e.label}</span>
-                      <span className="exp-figure">{e.figure}</span>
-                    </label>
-                    {selected && <p className="exp-note">{e.note}</p>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+    <section className="step" aria-labelledby="experiments-heading">
+      <h2 id="experiments-heading">1. Choose a leaf experiment</h2>
+      <div className="choices" role="group" aria-labelledby="experiments-heading">
+        {first.map(({ experiment, name }) => button(experiment, name))}
       </div>
+      {chosen && <p className="exp-note" aria-live="polite">{chosen.figure}. {chosen.note}</p>}
+      <details className="more">
+        <summary>More experiments and leaves</summary>
+        <div className="more-body">
+          <div className="choices" role="group" aria-label="More experiments">
+            {others.map((e) => button(e, e.label))}
+          </div>
+          {children}
+        </div>
+      </details>
     </section>
   );
 }

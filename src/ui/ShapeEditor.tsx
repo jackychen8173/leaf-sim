@@ -14,7 +14,7 @@ const MAX_OUTLINE_POINTS = 80;
 const MIN_STROKE_AREA = 2500; // square pixels; smaller strokes are rejected as too small
 const GRAB = 11; // how close (canvas pixels) a press must be to an outline dot to pick it up
 
-const FONT = '"Atkinson Hyperlegible", system-ui, sans-serif';
+const FONT = '"Golos Text Variable", system-ui, sans-serif';
 const INK_ON_DARK = "#d5ddd7";
 const AMBER = "#e2a23b";
 const WALL = "#5d675f";

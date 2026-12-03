@@ -7,17 +7,18 @@ import type { Picked } from "./types";
 interface InspectorProps {
   engine: Engine | null;
   picked: Picked;
+  onClose(): void;
 }
 
-export function Inspector({ engine, picked }: InspectorProps) {
+export function Inspector({ engine, picked, onClose }: InspectorProps) {
   useFrameTick(engine); // re-read the engine's latest frame at most 5 times a second
   const geometry = engine?.geometry ?? null;
   const frame = engine?.frame ?? null;
 
+  if (!picked) return null; // nothing picked: nothing shown
+
   let body: ReactNode;
-  if (!picked) {
-    body = <p className="muted">Click a cell or a wall in the leaf to read its values.</p>;
-  } else if (!geometry || !frame || frame.geometryVersion !== geometry.version) {
+  if (!geometry || !frame || frame.geometryVersion !== geometry.version) {
     body = <p className="muted">Waiting for the leaf to load.</p>;
   } else if (picked.kind === "cell" && picked.index < geometry.cells.length) {
     const i = picked.index;
@@ -59,12 +60,15 @@ export function Inspector({ engine, picked }: InspectorProps) {
       </>
     );
   } else {
-    body = <p className="muted">Click a cell or a wall in the leaf to read its values.</p>;
+    body = <p className="muted">That part of the leaf is no longer there. Click another.</p>;
   }
 
   return (
-    <section className="section" aria-labelledby="inspector-heading">
-      <h2 id="inspector-heading">Selection</h2>
+    <section className="inspector" aria-label="Selection">
+      <div className="inspector-head">
+        <span className="inspector-kicker">Selection</span>
+        <button type="button" className="btn btn-small" onClick={onClose}>Close</button>
+      </div>
       <div aria-live="off">{body}</div>
     </section>
   );
