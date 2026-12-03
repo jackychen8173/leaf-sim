@@ -187,7 +187,21 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   border-top: 2px solid var(--ink);
   padding-top: 12px;
 }
-.step-run { margin-top: auto; }
+/* Play stays in reach at the bottom of the column while the values above scroll. */
+.step-run {
+  margin-top: auto;
+  position: sticky;
+  bottom: -28px;
+  margin-bottom: -28px;
+  padding-bottom: 20px;
+  background: var(--paper);
+  z-index: 1;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+@media (max-width: 1099px) {
+  .step-run { position: static; margin-bottom: 0; padding-bottom: 0; max-height: none; overflow: visible; }
+}
 .exp-note { margin-top: -2px; }
 .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 
