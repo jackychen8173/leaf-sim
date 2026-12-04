@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { SideResizer, loadSideWidth } from "./SideResizer";
 import { EXPERIMENTS, LEAVES, experimentParams, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
 import { decodeShare, diffParams, diffView, encodeShare, type SharedState } from "../app/share";
 import { defaultParams, type Params } from "../core/params";
@@ -10,7 +11,7 @@ import { ParamPanel } from "./ParamPanel";
 import { RunBar } from "./RunBar";
 import { SavePanel, type SnapshotDraft } from "./SavePanel";
 import { SnapshotStrip, type Snapshot } from "./SnapshotStrip";
-import { Legend, ViewPanel } from "./ViewPanel";
+import { ViewPanel } from "./ViewPanel";
 import { clockText, errorMessage } from "./format";
 import { DEFAULT_VIEW, type Picked, type ViewOptions } from "./types";
 import { useEngine } from "./useEngine";
@@ -50,6 +51,9 @@ export function App() {
   const [stopAt, setStopAt] = useState<number | null>(findExperiment(firstExperimentId).runFor);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const nextSnapshotId = useRef(1);
+  /** Width the user dragged the controls column to; null = the automatic width for the window. */
+  const [sideWidth, setSideWidth] = useState<number | null>(loadSideWidth);
+  const sideRef = useRef<HTMLElement>(null);
 
   // Latest values for callbacks that outlive a render (async loads, engine listener).
   const paramsRef = useRef(params);
@@ -233,8 +237,8 @@ export function App() {
   const grows = spec !== undefined && (spec.kind === "halfDisc" || (spec.kind === "vleaf" && spec.grow === true));
 
   return (
-    <div className="app">
-      <section className="side" aria-label="Controls">
+    <div className="app" style={sideWidth === null ? undefined : ({ "--side-w": `${sideWidth}px` } as CSSProperties)}>
+      <section className="side" aria-label="Controls" ref={sideRef}>
         {error && (
           <div className="notice" role="alert">
             <p>{error}</p>
@@ -257,7 +261,7 @@ export function App() {
         )}
         <header className="side-head">
           <h1>Leaf vein simulator</h1>
-          <p className="lede">Three steps. Nothing here can break anything.</p>
+          <p className="lede">Choose, change, then press Play under the leaf. Nothing here can break anything.</p>
         </header>
         <div className="side-scroll">
         <ExperimentList
@@ -291,20 +295,9 @@ export function App() {
           onKeepSnapshot={keepSnapshot}
         />
         </div>
-        <RunBar
-          running={running}
-          rate={rate}
-          speed={speed}
-          stopAt={stopAt}
-          suggestedStop={experiment.runFor}
-          disabled={!ready}
-          onPlayPause={playPause}
-          onStep={() => engine?.step(600)}
-          onRestart={restart}
-          onSpeed={setSpeed}
-          onStopAt={setStopAt}
-        />
       </section>
+
+      <SideResizer measure={() => sideRef.current?.getBoundingClientRect().width ?? 480} onChange={setSideWidth} />
 
       <section className="stage" aria-label="Leaf">
         <div className="stage-head">
@@ -321,8 +314,20 @@ export function App() {
           <Inspector engine={engine} picked={picked} onClose={() => setPicked(null)} />
         </div>
         <div className="stage-foot">
-          <Legend showHint={picked === null} />
-          <ViewPanel engine={engine} view={view} onChange={setView} />
+          <RunBar
+            running={running}
+            rate={rate}
+            speed={speed}
+            stopAt={stopAt}
+            suggestedStop={experiment.runFor}
+            disabled={!ready}
+            onPlayPause={playPause}
+            onStep={() => engine?.step(600)}
+            onRestart={restart}
+            onSpeed={setSpeed}
+            onStopAt={setStopAt}
+          />
+          <ViewPanel engine={engine} view={view} onChange={setView} showHint={picked === null} />
           <SnapshotStrip
             snapshots={snapshots}
             onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}

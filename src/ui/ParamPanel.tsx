@@ -106,9 +106,7 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
           <details key={group} className="group" open={OPEN_AT_START.includes(group) || undefined}>
             <summary>
               <h3>{GROUP_LABELS[group]}</h3>
-              <span className="group-count">
-                {changed > 0 ? `${changed} changed` : defs.length === 1 ? "1 value" : `${defs.length} values`}
-              </span>
+              {changed > 0 && <span className="group-count">{changed} changed</span>}
             </summary>
             {defs.map((def) => (
               <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider onSet={(v) => setOne(def, v)} />
@@ -139,7 +137,7 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
             if (defs.length === 0) return null;
             return (
               <div key={group} className="param-group">
-                <h3 className="group-title">{GROUP_LABELS[group]}</h3>
+                <h3>{GROUP_LABELS[group]}</h3>
                 {defs.map((def) => (
                   <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider={false} onSet={(v) => setOne(def, v)} />
                 ))}
@@ -173,38 +171,39 @@ function ParamRow({ def, value, baseline, slider, onSet }: ParamRowProps) {
   const sliderId = `param-${def.key}-slider`;
 
   return (
-    <div className="param">
-      <div className="param-head">
+    <div className={slider ? "param" : "param no-slider"}>
+      <label className="param-label" htmlFor={slider ? sliderId : numberId} title={def.help}>
         {changed && <span className="changed-mark" title="Changed from the experiment's value" />}
-        <label className="param-label" htmlFor={slider ? sliderId : numberId}>{def.label}</label>
-        <span className="code">
-          {def === GROWTH_DEF ? "× the model's rate" : `${def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}${def.key}`}
-        </span>
-      </div>
-      <p className="help">{def.help}</p>
-      <div className={slider ? "param-control" : "param-control no-slider"}>
-        {slider && (
-          <input
-            id={sliderId}
-            className="slider"
-            type="range"
-            min={0}
-            max={SLIDER_STEPS}
-            step={1}
-            value={valueToPosition(def, value)}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => onSet(positionToValue(def, Number(e.target.value)))}
-          />
-        )}
-        {slider && <label className="sr-only" htmlFor={numberId}>{def.label}, value</label>}
-        {/* Any finite number >= 0; the one parameter whose range starts below 0 accepts negatives too. */}
-        <NumberField id={numberId} value={value} onChange={onSet} min={def.min < 0 ? -Infinity : 0} />
-      </div>
+        {def.label}
+      </label>
+      {slider && (
+        <input
+          id={sliderId}
+          className="slider"
+          type="range"
+          min={0}
+          max={SLIDER_STEPS}
+          step={1}
+          value={valueToPosition(def, value)}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => onSet(positionToValue(def, Number(e.target.value)))}
+        />
+      )}
+      {slider && <label className="sr-only" htmlFor={numberId}>{def.label}, value</label>}
+      {/* Any finite number >= 0; the one parameter whose range starts below 0 accepts negatives too. */}
+      <NumberField id={numberId} value={value} onChange={onSet} min={def.min < 0 ? -Infinity : 0} />
       {changed && (
-        <div className="fp-changed">
+        <div className="param-was">
           <span className="muted">was {sig(baseline, 4)}</span>
           <button type="button" className="link-btn" onClick={() => onSet(baseline)}>Reset</button>
         </div>
       )}
+      {/* Shown only for the row being worked on (see .param:focus-within). */}
+      <p className="param-more">
+        {def.help}{" "}
+        <span className="code">
+          {def === GROWTH_DEF ? "" : `${def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}${def.key}`}
+        </span>
+      </p>
     </div>
   );
 }

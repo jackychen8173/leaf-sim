@@ -6,20 +6,25 @@ interface ViewPanelProps {
   engine: Engine | null;
   view: ViewOptions;
   onChange(view: ViewOptions): void;
+  /** Show "click a cell" while nothing is picked. */
+  showHint: boolean;
 }
 
-const TOGGLES: { key: "showAuxin" | "showPin" | "showPd" | "showArrows" | "showZones"; label: string }[] = [
-  { key: "showAuxin", label: "Auxin" },
-  { key: "showPin", label: "PIN on walls" },
-  { key: "showPd", label: "Plasmodesmata" },
-  { key: "showArrows", label: "Flow arrows" },
-  { key: "showZones", label: "Zones and sink" },
+type ToggleKey = "showAuxin" | "showPin" | "showPd" | "showArrows" | "showZones";
+
+/** Each switch doubles as the legend for what it shows: its colour mark sits beside its name. */
+const TOGGLES: { key: ToggleKey; label: string; marks: string[] }[] = [
+  { key: "showAuxin", label: "Auxin", marks: ["sw-box"] },
+  { key: "showPin", label: "PIN", marks: ["sw-line sw-red"] },
+  { key: "showPd", label: "Plasmodesmata", marks: ["sw-line sw-blue"] },
+  { key: "showZones", label: "Sources and sink", marks: ["sw-line sw-amber", "sw-line sw-dotted"] },
+  { key: "showArrows", label: "Flow arrows", marks: [] },
 ];
 
 const SCALES: { key: "auxinMax" | "pinMax" | "pdMax"; label: string }[] = [
-  { key: "auxinMax", label: "Full green at auxin =" },
-  { key: "pinMax", label: "Full red at PIN =" },
-  { key: "pdMax", label: "Full blue at plasmodesmata =" },
+  { key: "auxinMax", label: "Full green at auxin" },
+  { key: "pinMax", label: "Full red at PIN" },
+  { key: "pdMax", label: "Full blue at plasmodesmata" },
 ];
 
 function maxOf(...arrays: Float32Array[]): number {
@@ -33,7 +38,8 @@ function scaleFor(max: number): number {
   return Math.max(1e-6, Number(max.toPrecision(2)));
 }
 
-export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
+/** Under the leaf: what to draw (each switch carries its colour), and the colour limits. */
+export function ViewPanel({ engine, view, onChange, showHint }: ViewPanelProps) {
   function fitColours() {
     const frame = engine?.frame;
     if (!frame) return;
@@ -47,8 +53,7 @@ export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
 
   return (
     <div className="viewpanel">
-      <div className="view-row">
-        <span className="view-title">Show</span>
+      <div className="view-row" role="group" aria-label="What the leaf shows">
         {TOGGLES.map((t) => (
           <label key={t.key} className="check" htmlFor={`view-${t.key}`}>
             <input
@@ -57,10 +62,13 @@ export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
               checked={view[t.key]}
               onChange={(e) => onChange({ ...view, [t.key]: e.target.checked })}
             />
+            {t.marks.map((m) => <span key={m} className={`sw ${m}`} aria-hidden="true" />)}
             {t.label}
           </label>
         ))}
-        <span className="view-break" aria-hidden="true" />
+      </div>
+      <div className="view-row view-scales">
+        <span className="muted">Colour limits</span>
         {SCALES.map((s) => (
           <div key={s.key} className="inline-field">
             <label htmlFor={`view-${s.key}`}>{s.label}</label>
@@ -73,22 +81,9 @@ export function ViewPanel({ engine, view, onChange }: ViewPanelProps) {
             />
           </div>
         ))}
-        <button type="button" className="btn btn-small" onClick={fitColours}>Fit colours to this moment</button>
+        <button type="button" className="btn btn-small" onClick={fitColours}>Fit to this moment</button>
+        {showHint && <span className="view-hint muted">Click a cell or wall to read its values.</span>}
       </div>
     </div>
-  );
-}
-
-/** What the colours in the leaf mean, in one row, with a hint at the end while nothing is picked. */
-export function Legend({ showHint }: { showHint: boolean }) {
-  return (
-    <ul className="legend">
-      <li><span className="sw sw-box" aria-hidden="true" />green: auxin</li>
-      <li><span className="sw sw-line sw-red" aria-hidden="true" />red: PIN</li>
-      <li><span className="sw sw-line sw-blue" aria-hidden="true" />blue: plasmodesmata</li>
-      <li><span className="sw sw-line sw-amber" aria-hidden="true" />amber edge: auxin source</li>
-      <li><span className="sw sw-line sw-dotted" aria-hidden="true" />dotted: sink</li>
-      {showHint && <li className="legend-hint">Click a cell or wall to read its values</li>}
-    </ul>
   );
 }

@@ -49,13 +49,8 @@ export function RunBar(props: RunBarProps) {
   const slow = running && (speed === Infinity || rate < 0.8 * speed);
 
   return (
-    <section className="step step-run" aria-labelledby="run-heading">
-      <div className="step-head">
-        <h2 id="run-heading">3. Watch it run</h2>
-        <p className="run-note muted" role="status">
-          {slow ? `running at about ${formatTime(rate)} per second` : ""}
-        </p>
-      </div>
+    <section className="run" aria-labelledby="run-heading">
+      <h2 id="run-heading">3. Watch it run</h2>
       <div className="run-row">
         <button type="button" className="btn btn-play" onClick={props.onPlayPause} disabled={disabled}>
           {running ? "Pause" : "Play"}
@@ -86,8 +81,10 @@ export function RunBar(props: RunBarProps) {
           />
           Stop at {formatTime(suggestedStop)}
         </label>
+        <p className="run-note muted" role="status">
+          {slow ? `running at about ${formatTime(rate)} per second` : ""}
+        </p>
       </div>
-      {props.children}
     </section>
   );
 }

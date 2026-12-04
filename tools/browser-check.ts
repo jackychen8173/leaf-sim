@@ -41,7 +41,7 @@ if (runSeconds > 0) {
   await page.getByRole("button", { name: /^Play/ }).click();
   await page.waitForTimeout(runSeconds * 1000);
   await page.screenshot({ path: path.join(outDir, `${tag}-1.png`) });
-  const fit = page.getByRole("button", { name: /Fit colours/ });
+  const fit = page.getByRole("button", { name: /Fit to this moment/ });
   if (await fit.count()) { await fit.click(); await page.waitForTimeout(400); await page.screenshot({ path: path.join(outDir, `${tag}-2-fitted.png`) }); }
 }
 

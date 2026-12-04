@@ -17,7 +17,7 @@ const FIRST_SIX: { id: string; name: ReactNode }[] = [
   { id: "gsl8", name: <i>gsl8</i> },
   { id: "growing", name: "Growing leaf" },
   { id: "growing-halfdisc", name: "Growing semicircle" },
-  { id: "iaa", name: "Added auxin at the tip" },
+  { id: "iaa", name: "Added auxin" },
 ];
 
 const FIRST_IDS = new Set(FIRST_SIX.map((e) => e.id));
