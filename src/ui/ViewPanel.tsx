@@ -9,7 +9,7 @@ interface ViewProps {
   onChange(view: ViewOptions): void;
 }
 
-type ToggleKey = "showAuxin" | "showPin" | "showPd" | "showArrows" | "showZones";
+type ToggleKey = "showAuxin" | "showPin" | "showPd" | "showArrows" | "showZones" | "showStart";
 
 /** Each switch doubles as the legend for what it shows: its colour mark sits beside its name. */
 const TOGGLES: { key: ToggleKey; label: string; marks: string[] }[] = [
@@ -18,6 +18,7 @@ const TOGGLES: { key: ToggleKey; label: string; marks: string[] }[] = [
   { key: "showPd", label: "PD", marks: ["sw-line sw-blue"] },
   { key: "showZones", label: "Sources, sink", marks: ["sw-line sw-amber", "sw-line sw-dotted"] },
   { key: "showArrows", label: "Flux arrows", marks: [] },
+  { key: "showStart", label: "Starting outline", marks: ["sw-line sw-dotted"] },
 ];
 
 type Rgb = [number, number, number];
@@ -49,11 +50,12 @@ function scaleFor(max: number): number {
 }
 
 /** The strip under the leaf: what to draw. */
-export function ViewToggles({ view, onChange }: ViewProps) {
+export function ViewToggles({ view, onChange, grows }: ViewProps & { grows?: boolean }) {
   return (
     <div className="view-row" role="group" aria-label="Show">
       <span className="tb-label">Show</span>
-      {TOGGLES.map((t) => (
+      {/* The starting outline only means something on a leaf that grows. */}
+      {TOGGLES.filter((t) => t.key !== "showStart" || grows).map((t) => (
         <label key={t.key} className="check" htmlFor={`view-${t.key}`}>
           <input
             id={`view-${t.key}`}

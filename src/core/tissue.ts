@@ -60,6 +60,8 @@ export interface Tissue {
    * Its radius follows the cells' total target area, so the leaf grows as a semicircle.
    */
   arcCentreX?: number;
+  /** When set, leaf-edge nodes cannot move outside this x range during growth (a leaf of fixed width). */
+  channelX?: [number, number];
 }
 
 export function emptyTissue(): Tissue {

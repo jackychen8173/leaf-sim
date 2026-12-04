@@ -24,6 +24,7 @@ const VIEW_NAMES: Record<keyof ViewOptions, string> = {
   showPd: "pd",
   showArrows: "arrows",
   showZones: "zones",
+  showStart: "start",
   auxinMax: "auxinMax",
   pinMax: "pinMax",
   pdMax: "pdMax",

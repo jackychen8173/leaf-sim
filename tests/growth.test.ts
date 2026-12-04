@@ -5,7 +5,7 @@ import { MECH_DEFAULTS, VleafMechanics, checkTopology, mechParamsFromVleaf } fro
 import { defaultParams, paramsFromVleaf } from "../src/core/params";
 import { VLEAF_SOLVER } from "../src/core/rk45";
 import { Simulation } from "../src/core/sim";
-import { cellArea, checkTissue, sinkWeights, wallLength } from "../src/core/tissue";
+import { cellArea, cellCentroid, checkTissue, sinkWeights, wallLength } from "../src/core/tissue";
 import { parseVleafXml } from "../src/tissues/vleafXml";
 
 const xml = fs.readFileSync(path.join(__dirname, "..", "public", "leaves", "PATPD_size3_0h.xml"), "utf8");
@@ -142,5 +142,55 @@ describe("Growing half-disc leaf", () => {
         expect(Math.abs(d - m.arcRadius)).toBeLessThan(0.5);
       }
     }
+  }, 60000);
+});
+
+describe("Growing corn-style leaf", () => {
+  it("lengthens from the base, keeps its width, and leaves the tip cells alone", async () => {
+    const { makeGrassLeaf, GRASS_GROWTH } = await import("../src/tissues/grass");
+    const t = makeGrassLeaf();
+    expect(checkTissue(t)).toEqual([]);
+    expect(checkTopology(t)).toEqual([]);
+    expect(sinkWeights(t).filter((w) => w > 0).length).toBeGreaterThan(0);
+    const mechParams = { ...MECH_DEFAULTS, ...GRASS_GROWTH, growth_scale: 4 };
+    const sim = new Simulation(t, defaultParams(), { solver: VLEAF_SOLVER, h0: 0.1, resetStepEachAdvance: true });
+    const m = new VleafMechanics(t, mechParams, 1);
+    const span = () => {
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (let n = 0; n < t.nodeX.length; n++) {
+        x0 = Math.min(x0, t.nodeX[n]); x1 = Math.max(x1, t.nodeX[n]);
+        y0 = Math.min(y0, t.nodeY[n]); y1 = Math.max(y1, t.nodeY[n]);
+      }
+      return { w: x1 - x0, h: y1 - y0 };
+    };
+    const before = span(), n0 = t.cells.length;
+    let sweeps = 0;
+    while (t.time < 3600 && sweeps < 5000) {
+      const dh = m.sweep();
+      sweeps++;
+      let changed = m.insertNodes() > 0;
+      if (-dh < MECH_DEFAULTS.energy_threshold) {
+        if (m.houseKeeping() > 0) changed = true;
+        if (changed) sim.rebuild();
+        sim.advance(MECH_DEFAULTS.rd_dt);
+      } else if (changed) sim.rebuild();
+    }
+    expect(t.time).toBeGreaterThanOrEqual(3600);
+    const after = span();
+    expect(t.cells.length).toBeGreaterThan(n0);
+    expect(after.h).toBeGreaterThan(1.15 * before.h);
+    expect(after.w).toBeLessThan(before.w + 2);
+    // Cells stop enlarging at the mature size, and nothing beyond the division zone is still small enough to be dividing tissue only.
+    const cap = GRASS_GROWTH.grass_max_area * t.baseArea + 4 * GRASS_GROWTH.grass_growth;
+    for (const c of t.cells) expect(c.targetArea).toBeLessThanOrEqual(cap);
+    // The cells furthest from the base are larger on average than those at the base.
+    const mean = (cells: typeof t.cells) => cells.reduce((s, c) => s + cellArea(t, c), 0) / cells.length;
+    const fromBase = (c: (typeof t.cells)[number]) => Math.abs(cellCentroid(t, c)[1] - t.pinY!);
+    const near = t.cells.filter((c) => fromBase(c) < GRASS_GROWTH.grass_division_zone);
+    const far = t.cells.filter((c) => fromBase(c) > GRASS_GROWTH.grass_division_zone + GRASS_GROWTH.grass_elongation_zone);
+    expect(far.length).toBeGreaterThan(0);
+    expect(mean(far)).toBeGreaterThan(mean(near));
+    expect(checkTopology(t)).toEqual([]);
+    for (let n = 0; n < t.nodeX.length; n++) expect(Number.isFinite(t.nodeX[n] + t.nodeY[n])).toBe(true);
   }, 60000);
 });

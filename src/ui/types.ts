@@ -14,6 +14,8 @@ export interface ViewOptions {
   showArrows: boolean;
   /** Mark source-zone cells and sink cells on the margin. */
   showZones: boolean;
+  /** On a growing leaf: draw the leaf's outline at t = 0 as a dashed line, with how many times wider it is now. */
+  showStart: boolean;
   /** Auxin level drawn as full green. */
   auxinMax: number;
   /** Wall PIN level drawn as full red. */
@@ -23,7 +25,7 @@ export interface ViewOptions {
 }
 
 export const DEFAULT_VIEW: ViewOptions = {
-  showAuxin: true, showPin: true, showPd: true, showArrows: false, showZones: true,
+  showAuxin: true, showPin: true, showPd: true, showArrows: false, showZones: true, showStart: false,
   auxinMax: 6, pinMax: 10, pdMax: 4,
 };
 

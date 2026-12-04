@@ -15,7 +15,7 @@
 // where L0 is the node target spacing and w = rel_perimeter_stiffness on the leaf's outer edge, else 1.
 // (Interior edges are counted once from each of their two cells, outer edges once: hence the weight.)
 
-import { OUTSIDE, boundaryFlags, newCell, signedArea, sizeState, type Tissue, type Wall } from "../tissue";
+import { OUTSIDE, boundaryFlags, cellCentroid, newCell, signedArea, sizeState, type Tissue, type Wall } from "../tissue";
 
 export interface MechParams {
   /** Metropolis temperature. */
@@ -55,6 +55,17 @@ export interface MechParams {
   growth_scale: number;
   /** 1 = ignore tissue.arcCentreX: the leaf edge is not held on a half-circle and takes whatever shape the cells give it. */
   free_edge: number;
+  /**
+   * Grass-style growth (not in VirtualLeaf), on when grass_division_zone > 0 and the leaf has a pinned base.
+   * Cells whose centre is within grass_division_zone of the base enlarge and divide. Cells in the next
+   * grass_elongation_zone enlarge without dividing, up to grass_max_area times the base area. Cells beyond
+   * that are mature and do not change. The PATPD margin rule is skipped. Lengths are in the leaf's own units.
+   */
+  grass_division_zone: number;
+  grass_elongation_zone: number;
+  /** Target-area increment per step for cells in the two growing zones. */
+  grass_growth: number;
+  grass_max_area: number;
 }
 
 export const MECH_DEFAULTS: MechParams = {
@@ -63,6 +74,7 @@ export const MECH_DEFAULTS: MechParams = {
   rho0: 0, rho1: -1, c0: -1, mu: 1.4, nu: 1, gamma: 0.2,
   vessel_inh_level: 1, cell_expansion_rate: 0.15, vessel_expansion_rate: 0.25,
   rd_dt: 10, keep_edge_out: 0, uniform_growth: 0, growth_scale: 1, free_edge: 0,
+  grass_division_zone: 0, grass_elongation_zone: 0, grass_growth: 0, grass_max_area: 3,
 };
 
 /** Read the mechanics and growth values from a VirtualLeaf <parameter> block. */
@@ -206,6 +218,7 @@ export class VleafMechanics {
     const L0 = t.nodeTargetLength;
     const yieldAt = p.yielding_threshold * L0;
     const pinY = t.pinY;
+    const channel = t.channelX;
     const arcX = pinY === undefined || p.free_edge > 0.5 ? undefined : t.arcCentreX;
     const nn = X.length;
     const order = new Int32Array(nn);
@@ -243,6 +256,7 @@ export class VleafMechanics {
         }
       }
       const nx = ox + rx, ny = oy + ry;
+      if (channel && this.nodeOuter[node] && (nx < channel[0] || nx > channel[1])) continue;   // fixed leaf width
       let areaDh = 0, lengthDh = 0, rejected = false;
       deltas.length = 0;
       this.tried++;
@@ -374,7 +388,18 @@ export class VleafMechanics {
     for (let i = 0; i < count; i++) {
       const cell = t.cells[i];
       const g = p.growth_scale;
-      if (p.uniform_growth > 0) {
+      let mayDivide = true;
+      if (p.grass_division_zone > 0 && t.pinY !== undefined) {
+        const fromBase = Math.abs(cellCentroid(t, cell)[1] - t.pinY);
+        if (fromBase < p.grass_division_zone) {
+          cell.targetArea += g * p.grass_growth;
+        } else {
+          mayDivide = false;
+          if (fromBase < p.grass_division_zone + p.grass_elongation_zone && cell.targetArea < p.grass_max_area * t.baseArea) {
+            cell.targetArea += g * p.grass_growth;
+          }
+        }
+      } else if (p.uniform_growth > 0) {
         cell.targetArea += g * p.uniform_growth;
       } else if (margin[i]) {
         const Z = t.Z[i], A = t.A[i];
@@ -383,7 +408,7 @@ export class VleafMechanics {
         else cell.targetArea += g * p.gamma;
         if (A > p.vessel_inh_level && Z > 0) cell.targetArea += g * p.cell_expansion_rate * A / (p.vessel_expansion_rate + A);
       }
-      if (t.baseArea > 0 && this.area[i] > 2 * t.baseArea) {
+      if (mayDivide && t.baseArea > 0 && this.area[i] > 2 * t.baseArea) {
         if (this.divide(i)) { divided++; margin = boundaryFlags(t); }
       }
     }

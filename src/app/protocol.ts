@@ -13,6 +13,8 @@ export type LeafSpec =
   | { kind: "mdxGrid" }
   /** A small half-disc leaf that grows and divides (VirtualLeaf mechanics, straight base). */
   | { kind: "halfDisc" }
+  /** A young grass (corn-style) leaf that grows from its base: division zone, elongation zone, mature tip. */
+  | { kind: "grass" }
   /** A leaf of the user's own outline, filled with cells (see tissues/custom.ts). */
   | { kind: "custom"; options: CustomLeafOptions };
 

@@ -13,7 +13,7 @@ export interface LeafChoice {
   /** A VirtualLeaf file under public/leaves/, or a generated tissue. */
   /** Run VirtualLeaf growth and division on this leaf. */
   grow?: boolean;
-  source: { file: string } | { generated: "strip" | "semicircle" | "mdxGrid" | "halfDisc" };
+  source: { file: string } | { generated: "strip" | "semicircle" | "mdxGrid" | "halfDisc" | "grass" };
 }
 
 export const LEAVES: LeafChoice[] = [
@@ -26,6 +26,7 @@ export const LEAVES: LeafChoice[] = [
   { id: "small-32", label: "Young leaf, 32 cells", note: "The smallest starting leaf (PATPD_size3_0h), held at fixed size here.", source: { file: "PATPD_size3_0h.xml" } },
   { id: "grow-32", label: "Growing leaf, from 32 cells", grow: true, note: "Starts as the 32-cell leaf (PATPD_size3_0h) and grows as in VirtualLeaf: margin cells enlarge, and a cell divides when it reaches twice its starting size.", source: { file: "PATPD_size3_0h.xml" } },
   { id: "grow-halfdisc", label: "Growing semicircle leaf", note: "Starts as a semicircle of about 40 cells with a straight base. Every cell enlarges at the same rate and divides as in VirtualLeaf, and the edge is held on a half-circle that widens with the cells, so the leaf stays a semicircle.", source: { generated: "halfDisc" } },
+  { id: "grow-grass", label: "Growing corn-style leaf", note: "Starts as a short strip of about 44 cells with a rounded tip. Cells divide in a zone at the base and lengthen in the zone above it; the leaf keeps its width and the tip is its oldest part.", source: { generated: "grass" } },
   { id: "strip", label: "Long leaf, 40 × 12", note: "Corn-style strip from the tissue-simulator runs: five sources along the tip, sink at the base.", source: { generated: "strip" } },
   { id: "semicircle", label: "Semicircle leaf, fixed size", note: "500 cells in rings, sources on the arc, sink along the flat base (tissue-simulator).", source: { generated: "semicircle" } },
   { id: "mdx", label: "MDX grid, 11 × 9", note: "The square grid of MDX Mitchison demo 10: source row on top, sink row at the bottom.", source: { generated: "mdxGrid" } },
@@ -76,6 +77,8 @@ export const EXPERIMENTS: Experiment[] = [
     note: "The 32-cell leaf growing and dividing as in VirtualLeaf, with the values saved in its file (T = 1). Growth is partly random, so two runs differ in detail." },
   { id: "growing-halfdisc", label: "Growing semicircle leaf", figure: "growth test", group: "other", leaf: "grow-halfdisc", base: "default", changes: {}, runFor: 10 * HOUR,
     note: "A semicircle leaf with a straight base. All cells grow evenly (not only the margin, as in VirtualLeaf) and the edge is held on a half-circle that widens with them, so the leaf stays a semicircle; cells divide by VirtualLeaf's rule. Auxin sources switch on in turn from the tip round the margin; the sink is the middle of the base." },
+  { id: "growing-grass", label: "Growing corn-style leaf", figure: "growth test", group: "other", leaf: "grow-grass", base: "default", changes: {}, runFor: 10 * HOUR,
+    note: "A grass-style leaf that grows from its base (not a VirtualLeaf rule). Cells within about three cell widths of the base enlarge and divide; cells in the next four cell widths lengthen without dividing; cells beyond that are mature. The width is held fixed, so the leaf only lengthens. Auxin is made at the tip; the whole base is the sink." },
   { id: "vleaf-defaults", label: "VirtualLeaf file defaults", figure: "PATPD_size3_0h.xml", group: "other", leaf: "small-32", base: "file", changes: {}, runFor: 10 * HOUR,
     note: "The values saved in the smallest leaf file (T = 1), on a fixed-size leaf." },
   { id: "strip", label: "Long corn-style leaf", figure: "tissue-simulator", group: "other", leaf: "strip", base: "default", changes: {}, runFor: 3000,

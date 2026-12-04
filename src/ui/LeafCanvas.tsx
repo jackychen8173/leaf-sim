@@ -88,7 +88,7 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
 
     /** The dashed outline of the leaf at the start, and how many times wider it is now. */
     const drawStartOutline = (): void => {
-      if (!startOutline || !geometry) return;
+      if (!startOutline || !geometry || !viewRef.current.showStart) return;
       const t = transform;
       const sy = (y: number): number => (t.flipY ? t.ty - y * t.scale : y * t.scale + t.ty);
       ctx.save();

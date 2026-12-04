@@ -249,7 +249,7 @@ export function App() {
   const ready = engine !== null && loaded !== null;
   const changedCount = Object.keys(diffParams(params, baseline)).length;
   const spec = loaded?.spec;
-  const grows = spec !== undefined && (spec.kind === "halfDisc" || (spec.kind === "vleaf" && spec.grow === true));
+  const grows = spec !== undefined && (spec.kind === "halfDisc" || spec.kind === "grass" || (spec.kind === "vleaf" && spec.grow === true));
 
   return (
     <div className="app" style={sideWidth === null ? undefined : ({ "--side-w": `${sideWidth}px` } as CSSProperties)}>
@@ -316,7 +316,7 @@ export function App() {
             <ScaleBars engine={engine} view={view} onChange={setView} />
           </div>
           <div className="stage-foot">
-            <ViewToggles engine={engine} view={view} onChange={setView} />
+            <ViewToggles engine={engine} view={view} onChange={setView} grows={grows} />
             <SnapshotStrip
               snapshots={snapshots}
               onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
