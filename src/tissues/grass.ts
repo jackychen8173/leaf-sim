@@ -23,11 +23,11 @@ const HALF_WIDTH = 50, BODY = 70, TIP = 55;
 const CELLS = 44;
 
 /**
- * Growth settings for this leaf. The zones are a little over three and four cell widths
+ * Growth settings for this leaf. The zones are three and four cell widths long
  * (a cell is about 17 units across). keep_edge_out stops the edge folding over.
  */
 export const GRASS_GROWTH = {
-  grass_division_zone: 55, grass_elongation_zone: 70, grass_growth: 0.6, grass_max_area: 3, keep_edge_out: 1,
+  grass_division_zone: 3 * Math.sqrt(BASE_AREA), grass_elongation_zone: 4 * Math.sqrt(BASE_AREA), grass_growth: 0.6, grass_max_area: 3, keep_edge_out: 1,
 };
 
 export function makeGrassLeaf(seed = 5): Tissue {

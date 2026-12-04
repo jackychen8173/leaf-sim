@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { paramsToToml } from "../app/exportData";
-import type { GrowthShape } from "../app/protocol";
+import { GRASS_ZONES_DEFAULT, type GrassZones, type GrowthShape } from "../app/protocol";
 import { GROUP_LABELS, PARAM_DEFS, type ParamDef, type ParamGroup, type Params } from "../core/params";
 import { Dialog } from "./Dialog";
 import { NumberField } from "./NumberField";
@@ -37,8 +37,23 @@ interface ParamPanelProps {
     onChange(value: number): void;
     /** The growing semicircle only: how its outline is formed. Changing it restarts the leaf. */
     shape?: { value: GrowthShape; onChange(value: GrowthShape): void };
+    /** The growing corn-style leaf only: its zones. Changes apply while it runs. */
+    grass?: { value: GrassZones; onChange(value: GrassZones): void };
   };
 }
+
+function growthDef(key: string, def: number, label: string, help: string, min: number, max: number): ParamDef {
+  return { key: key as ParamDef["key"], def, symbol: "", label, help, group: "options", min, max, main: true, log: false };
+}
+
+const GRASS_DEFS: { field: keyof GrassZones; def: ParamDef }[] = [
+  { field: "division", def: growthDef("grass_division", GRASS_ZONES_DEFAULT.division, "Division zone length",
+    "How far from the leaf base cells keep enlarging and dividing, in cell widths.", 0.5, 12) },
+  { field: "elongation", def: growthDef("grass_elongation", GRASS_ZONES_DEFAULT.elongation, "Elongation zone length",
+    "Length of the zone above the division zone where cells enlarge without dividing, in cell widths.", 0, 16) },
+  { field: "matureSize", def: growthDef("grass_mature", GRASS_ZONES_DEFAULT.matureSize, "Mature cell size",
+    "A cell stops enlarging at this many times the starting cell size.", 1, 8) },
+];
 
 const SHAPES: { value: GrowthShape; label: string; help: string }[] = [
   { value: "round", label: "Held round", help: "Every cell enlarges evenly and the edge is kept on a half-circle." },
@@ -67,7 +82,8 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
   const changedCount = PARAM_DEFS.filter((d) => params[d.key] !== baseline[d.key]).length;
-  const anyChanged = changedCount > 0 || (growth !== undefined && growth.value !== 1);
+  const grassChanged = growth?.grass !== undefined && GRASS_DEFS.some(({ field, def }) => growth.grass!.value[field] !== def.def);
+  const anyChanged = changedCount > 0 || (growth !== undefined && growth.value !== 1) || grassChanged;
 
   async function copyToml() {
     let outcome: "yes" | "failed" = "yes";
@@ -88,6 +104,7 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
   function resetAll() {
     onChange({ ...baseline });
     growth?.onChange(1);
+    growth?.grass?.onChange(GRASS_ZONES_DEFAULT);
   }
 
   const beta = params.van3sat;
@@ -112,6 +129,15 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
           <>
             <h3 className="pgroup">Growth</h3>
             <ParamRow def={GROWTH_DEF} value={growth.value} baseline={1} onSet={(v) => growth.onChange(v > 0 ? v : 1)} />
+            {growth.grass && GRASS_DEFS.map(({ field, def }) => (
+              <ParamRow
+                key={field}
+                def={def}
+                value={growth.grass!.value[field]}
+                baseline={def.def}
+                onSet={(v) => growth.grass!.onChange({ ...growth.grass!.value, [field]: Math.min(Math.max(v, def.min), 50) })}
+              />
+            ))}
             {growth.shape && (
               <div className="pitem">
                 <div className="prow prow-select">
@@ -209,7 +235,7 @@ function ParamRow({ def, value, baseline, onSet }: ParamRowProps) {
     <div className={changed ? "pitem changed" : "pitem"}>
       <div className="prow">
         <span className="psym">{def.symbol ?? ""}</span>
-        <label className="pname" htmlFor={numberId} title={`${def.help} (${def.key})`}>{def.label}</label>
+        <label className="pname" htmlFor={numberId} title={PARAM_DEFS.includes(def) ? `${def.help} (${def.key})` : def.help}>{def.label}</label>
         {/* Any finite number >= 0; the one parameter whose range starts below 0 accepts negatives too. */}
         <NumberField id={numberId} value={value} onChange={onSet} min={def.min < 0 ? -Infinity : 0} />
         {changed ? (
@@ -233,7 +259,7 @@ function ParamRow({ def, value, baseline, onSet }: ParamRowProps) {
           value={valueToPosition(def, value)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => onSet(positionToValue(def, Number(e.target.value)))}
         />
-        <p>{def.help} <span className="code">{def === GROWTH_DEF ? "" : def.key}</span></p>
+        <p>{def.help} <span className="code">{PARAM_DEFS.includes(def) ? def.key : ""}</span></p>
       </div>
     </div>
   );

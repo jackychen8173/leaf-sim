@@ -2,7 +2,7 @@
 // Runs the simulation off the page's main thread and posts frames back.
 
 import { buildLeaf } from "../app/leaves";
-import type { Frame, FromWorker, Geometry, GrowthShape, ToWorker } from "../app/protocol";
+import { CELL_WIDTH, GRASS_ZONES_DEFAULT, type Frame, type FromWorker, type Geometry, type GrassZones, type GrowthShape, type ToWorker } from "../app/protocol";
 import { VleafMechanics, type MechParams } from "../core/growth/vleaf";
 import type { Params } from "../core/params";
 import { Simulation } from "../core/sim";
@@ -16,6 +16,16 @@ let mech: VleafMechanics | null = null;
 let growthScale = 1;
 let growthShape: GrowthShape = "round";
 
+let grassZones: GrassZones = GRASS_ZONES_DEFAULT;
+
+/** Put the page's zone choices into a corn-style leaf's growth settings (other leaves are left alone). */
+function applyGrassZones(p: MechParams): void {
+  if (!(p.grass_division_zone > 0)) return;
+  p.grass_division_zone = Math.max(0.5, grassZones.division) * CELL_WIDTH;
+  p.grass_elongation_zone = Math.max(0, grassZones.elongation) * CELL_WIDTH;
+  p.grass_max_area = Math.max(1, grassZones.matureSize);
+}
+
 /** Growth settings for a leaf with the page's growth speed and shape choice applied. */
 function withGrowthChoices(base: MechParams): MechParams {
   const p = { ...base, growth_scale: growthScale };
@@ -24,6 +34,7 @@ function withGrowthChoices(base: MechParams): MechParams {
     p.free_edge = growthShape === "round" ? 0 : 1;
     if (growthShape === "margin") p.uniform_growth = 0;
   }
+  applyGrassZones(p);
   return p;
 }
 let fresh = true;
@@ -194,7 +205,8 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
       case "setGrowth":
         growthScale = msg.scale > 0 ? msg.scale : 1;
         growthShape = msg.shape;   // takes effect at the next load; the page restarts the leaf when it changes
-        if (mech) mech.p.growth_scale = growthScale;
+        grassZones = msg.grass;
+        if (mech) { mech.p.growth_scale = growthScale; applyGrassZones(mech.p); }
         break;
       case "play":
         if (sim && !running) { running = true; lastTick = performance.now(); owed = 0; postStatus(); schedule(); }

@@ -84,11 +84,26 @@ export interface Frame {
  */
 export type GrowthShape = "round" | "free" | "margin";
 
+/** The growing corn-style leaf's zones (ignored by other leaves). Lengths are in cell widths. */
+export interface GrassZones {
+  /** Length of the zone at the base where cells enlarge and divide. */
+  division: number;
+  /** Length of the zone above it where cells enlarge without dividing. */
+  elongation: number;
+  /** Size at which a cell stops enlarging, as a multiple of the starting cell size. */
+  matureSize: number;
+}
+
+export const GRASS_ZONES_DEFAULT: GrassZones = { division: 3, elongation: 4, matureSize: 3 };
+
+/** One cell width in the leaf's own length units (the square root of VirtualLeaf's base cell area). */
+export const CELL_WIDTH = Math.sqrt(293.893);
+
 export type ToWorker =
   | { type: "load"; leaf: LeafSpec; params: Params }
   | { type: "setParams"; params: Params }
   /** Growing leaves: multiply the growth rates by this (1 = as in the model). Kept across loads. */
-  | { type: "setGrowth"; scale: number; shape: GrowthShape }
+  | { type: "setGrowth"; scale: number; shape: GrowthShape; grass: GrassZones }
   | { type: "play" }
   | { type: "pause" }
   /** Advance by this many simulated seconds, then pause. */

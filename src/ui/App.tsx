@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SideResizer, loadSideWidth } from "./SideResizer";
 import { EXPERIMENTS, LEAVES, experimentParams, formatTime, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
-import type { GrowthShape } from "../app/protocol";
+import { GRASS_ZONES_DEFAULT, type GrassZones, type GrowthShape } from "../app/protocol";
 import { decodeShare, diffParams, diffView, encodeShare, type SharedState } from "../app/share";
 import { defaultParams, type Params } from "../core/params";
 import { ExperimentList } from "./ExperimentList";
@@ -52,6 +52,8 @@ export function App() {
   const [growthScale, setGrowthScale] = useState(1);
   /** The growing semicircle: edge held round, edge free, or VirtualLeaf's margin-only growth. */
   const [growthShape, setGrowthShape] = useState<GrowthShape>("round");
+  /** The growing corn-style leaf: zone lengths and mature cell size. */
+  const [grassZones, setGrassZones] = useState<GrassZones>(GRASS_ZONES_DEFAULT);
   const [stopAt, setStopAt] = useState<number | null>(findExperiment(firstExperimentId).runFor);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const nextSnapshotId = useRef(1);
@@ -125,6 +127,7 @@ export function App() {
     setExperimentStart(startValues);
     setStopAt(next.runFor);
     setGrowthScale(1);
+    setGrassZones(GRASS_ZONES_DEFAULT);
     setPicked(null);
     target.load(leaf.spec, shownValues);
   }
@@ -189,14 +192,14 @@ export function App() {
   }, [engine, speed]);
 
   useEffect(() => {
-    engine?.setGrowth(growthScale, growthShape);
-  }, [engine, growthScale, growthShape]);
+    engine?.setGrowth(growthScale, growthShape, grassZones);
+  }, [engine, growthScale, growthShape, grassZones]);
 
   /** A new growth shape starts the leaf again, since it changes how the leaf is built up from time 0. */
   function changeGrowthShape(next: GrowthShape) {
     setGrowthShape(next);
     if (!engine || !loaded) return;
-    engine.setGrowth(growthScale, next);
+    engine.setGrowth(growthScale, next, grassZones);
     engine.load(loaded.spec, paramsRef.current);
   }
 
@@ -335,6 +338,7 @@ export function App() {
               value: growthScale,
               onChange: setGrowthScale,
               shape: spec?.kind === "halfDisc" ? { value: growthShape, onChange: changeGrowthShape } : undefined,
+              grass: spec?.kind === "grass" ? { value: grassZones, onChange: setGrassZones } : undefined,
             } : undefined}
           />
         </section>

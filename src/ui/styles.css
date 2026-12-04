@@ -86,6 +86,19 @@ i { padding-right: 0.1em; }
 .tb-group + .tb-group { padding-left: 12px; border-left: 1px solid var(--rule); }
 .tb-label { color: var(--muted); }
 .toolbar .select { max-width: 215px; }
+/* Fixed widths, so the toolbar keeps to one row whatever the names are; the full name is in the list and the tooltip. */
+#experiment-select { width: 190px; }
+#leaf-select { width: 160px; }
+/* Narrower windows: the lists get shorter and their captions are kept for screen readers only. */
+@media (max-width: 1399px) {
+  #experiment-select { width: 150px; }
+  #leaf-select { width: 120px; }
+  .toolbar .tb-label {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .toolbar { position: relative; }
+}
 
 .main { flex: 1 1 0; min-height: 0; display: flex; }
 
@@ -187,6 +200,7 @@ i { padding-right: 0.1em; }
   .stage-main { flex: none; height: 62vh; }
   .stage-foot { max-height: none; }
   .side { width: auto; }
+  .side .params, .side .ptable { flex: none; overflow: visible; }   /* .side: to outrank the rules further down */
   .side-resizer { display: none; }
   .tb-group + .tb-group { padding-left: 0; border-left: 0; }
 }
