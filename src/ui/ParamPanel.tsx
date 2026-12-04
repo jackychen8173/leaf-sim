@@ -29,15 +29,33 @@ interface ParamPanelProps {
   /** The values the current experiment started with. */
   baseline: Params;
   onChange(next: Params): void;
+  /** Set when the leaf on screen grows: the growth-speed multiplier (1 = the model's own rates). */
+  growth?: { value: number; onChange(value: number): void };
 }
 
-export function ParamPanel({ params, baseline, onChange }: ParamPanelProps) {
+/** The groups shown open when the page loads: the ones the paper's experiments change. */
+const OPEN_AT_START: ParamGroup[] = ["pin_transport", "pd"];
+
+const GROWTH_DEF: ParamDef = {
+  key: "growth_scale" as ParamDef["key"],
+  def: 1,
+  symbol: "×",
+  label: "Growth speed",
+  help: "Multiplies how fast cells enlarge. 1 = the model's own rates; 4 = four times faster, so cells divide four times as often.",
+  group: "options",
+  min: 0.25,
+  max: 8,
+  main: true,
+  log: true,
+};
+
+export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelProps) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const [showAll, setShowAll] = useState(false);
   const copyTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
-  const anyChanged = PARAM_DEFS.some((d) => params[d.key] !== baseline[d.key]);
+  const anyChanged = PARAM_DEFS.some((d) => params[d.key] !== baseline[d.key]) || (growth !== undefined && growth.value !== 1);
 
   async function copyToml() {
     let outcome: "yes" | "failed" = "yes";
@@ -63,24 +81,46 @@ export function ParamPanel({ params, baseline, onChange }: ParamPanelProps) {
     <section className="step" aria-labelledby="params-heading">
       <div className="step-head">
         <h2 id="params-heading">2. Change something, if you like</h2>
-        <button type="button" className="link-btn" disabled={!anyChanged} onClick={() => onChange({ ...baseline })}>
+        <button type="button" className="link-btn" disabled={!anyChanged} onClick={() => { onChange({ ...baseline }); growth?.onChange(1); }}>
           undo all changes
         </button>
       </div>
 
-      {MAIN_GROUPS.map((group) => (
-        <div key={group} className="param-group">
-          <h3 className="group-title">{GROUP_LABELS[group]}</h3>
-          {PARAM_DEFS.filter((d) => d.group === group && d.main).map((def) => (
-            <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider onSet={(v) => setOne(def, v)} />
-          ))}
-          {group === "pd" && (
-            <p className="derived">
-              Resting plasmodesmata level β/γ = <span className="num-text">{resting}</span> (<i>cals3</i> 0.3, normal 0.6, <i>gsl8</i> 1.2)
-            </p>
-          )}
-        </div>
-      ))}
+      {growth && (
+        <details className="group" open>
+          <summary><h3>Growth</h3></summary>
+          <ParamRow
+            def={GROWTH_DEF}
+            value={growth.value}
+            baseline={1}
+            slider
+            onSet={(v) => growth.onChange(v > 0 ? v : 1)}
+          />
+        </details>
+      )}
+
+      {MAIN_GROUPS.map((group) => {
+        const defs = PARAM_DEFS.filter((d) => d.group === group && d.main);
+        const changed = defs.filter((d) => params[d.key] !== baseline[d.key]).length;
+        return (
+          <details key={group} className="group" open={OPEN_AT_START.includes(group) || undefined}>
+            <summary>
+              <h3>{GROUP_LABELS[group]}</h3>
+              <span className="group-count">
+                {changed > 0 ? `${changed} changed` : defs.length === 1 ? "1 value" : `${defs.length} values`}
+              </span>
+            </summary>
+            {defs.map((def) => (
+              <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider onSet={(v) => setOne(def, v)} />
+            ))}
+            {group === "pd" && (
+              <p className="derived">
+                Resting plasmodesmata level β/γ = <span className="num-text">{resting}</span> (<i>cals3</i> 0.3, normal 0.6, <i>gsl8</i> 1.2)
+              </p>
+            )}
+          </details>
+        );
+      })}
 
       <button
         type="button"
@@ -138,7 +178,7 @@ function ParamRow({ def, value, baseline, slider, onSet }: ParamRowProps) {
         {changed && <span className="changed-mark" title="Changed from the experiment's value" />}
         <label className="param-label" htmlFor={slider ? sliderId : numberId}>{def.label}</label>
         <span className="code">
-          {def.symbol ? `${def.symbol} · ` : ""}{def.key}
+          {def === GROWTH_DEF ? "× the model's rate" : `${def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}${def.key}`}
         </span>
       </div>
       <p className="help">{def.help}</p>

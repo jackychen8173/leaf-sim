@@ -71,22 +71,36 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   height: 100%;
 }
 
+/* The column has three parts: the title, the two steps that scroll, and Play, which stays at the bottom. */
 .side {
+  position: relative;   /* keeps screen-reader-only labels from stretching the page */
   width: 560px;
   flex: none;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 32px 40px 28px;
-  overflow-y: auto;
   background: var(--paper);
 }
 .side > * { flex: none; }
+.side > .notice { margin: 16px 40px 0; }
 
+.side-head { padding: 28px 40px 16px; }
 .side-head .lede { margin-top: 6px; color: var(--muted); }
 
+.side > .side-scroll {
+  position: relative;   /* hidden labels scroll with their rows instead of stretching the page */
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 40px 24px;
+  overflow-y: auto;
+}
+.side-scroll > * { flex: none; }
+
 .stage {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   min-height: 0;
@@ -175,7 +189,16 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   .leaf-area { flex: none; height: 60vh; }
   .stage-foot { max-height: none; overflow: visible; padding: 14px 20px 20px; }
   .stage-head { padding: 16px 20px 8px; }
-  .side { width: auto; flex: none; overflow: visible; padding: 24px 20px 28px; }
+  .side { width: auto; flex: none; }
+  .side-head { padding: 24px 20px 12px; }
+  .side > .side-scroll { flex: none; overflow: visible; padding: 0 20px 20px; }
+  .side > .notice { margin: 16px 20px 0; }
+}
+
+@media (min-width: 1100px) and (max-height: 819px) {
+  /* A short window: the whole column scrolls, so step 2 is not squeezed to a sliver above Play. */
+  .side { overflow-y: auto; }
+  .side > .side-scroll { flex: none; overflow: visible; }
 }
 
 /* ---- steps ---- */
@@ -187,18 +210,10 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   border-top: 2px solid var(--ink);
   padding-top: 12px;
 }
-/* Play stays in reach at the bottom of the column while the values above scroll. */
-.step-run {
-  margin-top: auto;
-  position: sticky;
-  bottom: -28px;
-  margin-bottom: -28px;
-  padding-bottom: 20px;
-  background: var(--paper);
-  z-index: 1;
-}
+/* Play is the bottom part of the column; the steps above scroll without passing under it. */
+.step-run { margin: 0 40px; padding-bottom: 24px; }
 @media (max-width: 1099px) {
-  .step-run { position: static; margin-bottom: 0; padding-bottom: 0; }
+  .step-run { margin: 0 20px; }
 }
 .exp-note { margin-top: -2px; }
 .step-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -365,6 +380,35 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; }
 .fp-changed { display: flex; align-items: baseline; gap: 14px; font-size: 14px; line-height: 1.1; margin-top: -2px; }
 
 .slider { display: block; width: 100%; height: 18px; margin: 0; }
+
+/* A group of values: a heading line that opens and closes it. */
+.group { border-bottom: 1px solid var(--rule); }
+.group:first-of-type { border-top: 1px solid var(--rule); }
+.group > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 44px;
+  padding: 11px 0 9px;
+  cursor: pointer;
+  list-style: none;
+}
+.group > summary::-webkit-details-marker { display: none; }
+.group > summary::before {
+  content: "+";
+  flex: none;
+  width: 14px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.group[open] > summary::before { content: "\2212"; }
+.group > summary:hover h3 { color: var(--accent-dark); }
+.group-count { margin-left: auto; font-size: 14px; color: var(--muted); }
+.group[open] > summary { padding-bottom: 6px; }
+.group > .param:last-child { margin-bottom: 16px; }
+.group > .param, .group > .derived { margin-left: 24px; }
+.step > .group + .group { margin-top: -8px; }   /* the step's gap would double the rule spacing */
+.step > .group + .link-btn { align-self: flex-start; margin-top: 4px; }
 
 .all-values { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
 .param-group { margin-top: 14px; }

@@ -51,6 +51,8 @@ export interface MechParams {
    * PATPD margin rule is skipped. The leaf then enlarges evenly and keeps its outline. Not in VirtualLeaf.
    */
   uniform_growth: number;
+  /** Multiplies every target-area increment (1 = the rates above as they are). The page's "Growth speed". */
+  growth_scale: number;
 }
 
 export const MECH_DEFAULTS: MechParams = {
@@ -58,7 +60,7 @@ export const MECH_DEFAULTS: MechParams = {
   rel_perimeter_stiffness: 2, collapse_node_threshold: 0.05,
   rho0: 0, rho1: -1, c0: -1, mu: 1.4, nu: 1, gamma: 0.2,
   vessel_inh_level: 1, cell_expansion_rate: 0.15, vessel_expansion_rate: 0.25,
-  rd_dt: 10, keep_edge_out: 0, uniform_growth: 0,
+  rd_dt: 10, keep_edge_out: 0, uniform_growth: 0, growth_scale: 1,
 };
 
 /** Read the mechanics and growth values from a VirtualLeaf <parameter> block. */
@@ -369,14 +371,15 @@ export class VleafMechanics {
     let divided = 0;
     for (let i = 0; i < count; i++) {
       const cell = t.cells[i];
+      const g = p.growth_scale;
       if (p.uniform_growth > 0) {
-        cell.targetArea += p.uniform_growth;
+        cell.targetArea += g * p.uniform_growth;
       } else if (margin[i]) {
         const Z = t.Z[i], A = t.A[i];
-        if (Z < p.rho0 && Z > p.rho1) cell.targetArea += p.mu;
-        else if (Z < p.c0) cell.targetArea += p.nu;
-        else cell.targetArea += p.gamma;
-        if (A > p.vessel_inh_level && Z > 0) cell.targetArea += p.cell_expansion_rate * A / (p.vessel_expansion_rate + A);
+        if (Z < p.rho0 && Z > p.rho1) cell.targetArea += g * p.mu;
+        else if (Z < p.c0) cell.targetArea += g * p.nu;
+        else cell.targetArea += g * p.gamma;
+        if (A > p.vessel_inh_level && Z > 0) cell.targetArea += g * p.cell_expansion_rate * A / (p.vessel_expansion_rate + A);
       }
       if (t.baseArea > 0 && this.area[i] > 2 * t.baseArea) {
         if (this.divide(i)) { divided++; margin = boundaryFlags(t); }

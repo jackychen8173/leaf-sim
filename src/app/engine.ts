@@ -62,6 +62,7 @@ export class Engine {
   /** Load a leaf and reset time to 0. The simulation is paused afterwards. */
   load(leaf: LeafSpec, params: Params): void { this.send({ type: "load", leaf, params }); }
   setParams(params: Params): void { this.send({ type: "setParams", params }); }
+  setGrowth(scale: number): void { this.send({ type: "setGrowth", scale }); }
   play(): void { this.send({ type: "play" }); }
   pause(): void { this.send({ type: "pause" }); }
   step(seconds: number): void { this.send({ type: "step", seconds }); }

@@ -45,6 +45,8 @@ export function App() {
   const [view, setView] = useState<ViewOptions>(() => ({ ...DEFAULT_VIEW, ...initialShare?.view }));
   const [picked, setPicked] = useState<Picked>(null);
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
+  /** Growing leaves: how many times faster than the model's own rates the cells enlarge. */
+  const [growthScale, setGrowthScale] = useState(1);
   const [stopAt, setStopAt] = useState<number | null>(findExperiment(firstExperimentId).runFor);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const nextSnapshotId = useRef(1);
@@ -112,6 +114,7 @@ export function App() {
     setBaseline(startValues);
     setExperimentStart(startValues);
     setStopAt(next.runFor);
+    setGrowthScale(1);
     setPicked(null);
     target.load(leaf.spec, shownValues);
   }
@@ -175,6 +178,10 @@ export function App() {
     engine?.setSpeed(speed);
   }, [engine, speed]);
 
+  useEffect(() => {
+    engine?.setGrowth(growthScale);
+  }, [engine, growthScale]);
+
   // Pause when the run reaches the stop time (only when it passes it while running).
   useEffect(() => {
     if (!engine) return;
@@ -222,6 +229,8 @@ export function App() {
   }
 
   const ready = engine !== null && loaded !== null;
+  const spec = loaded?.spec;
+  const grows = spec !== undefined && (spec.kind === "halfDisc" || (spec.kind === "vleaf" && spec.grow === true));
 
   return (
     <div className="app">
@@ -250,6 +259,7 @@ export function App() {
           <h1>Leaf vein simulator</h1>
           <p className="lede">Three steps. Nothing here can break anything.</p>
         </header>
+        <div className="side-scroll">
         <ExperimentList
           selectedId={experimentId}
           onSelect={(next) => { if (engine) void chooseExperiment(next, engine); }}
@@ -261,7 +271,12 @@ export function App() {
             onOpenFile={openFile}
           />
         </ExperimentList>
-        <ParamPanel params={params} baseline={baseline} onChange={changeParams} />
+        <ParamPanel
+          params={params}
+          baseline={baseline}
+          onChange={changeParams}
+          growth={grows ? { value: growthScale, onChange: setGrowthScale } : undefined}
+        />
         <SavePanel
           engine={engine}
           experiment={experiment}
@@ -275,6 +290,7 @@ export function App() {
           maxSnapshots={MAX_SNAPSHOTS}
           onKeepSnapshot={keepSnapshot}
         />
+        </div>
         <RunBar
           running={running}
           rate={rate}

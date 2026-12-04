@@ -75,6 +75,8 @@ export interface Frame {
 export type ToWorker =
   | { type: "load"; leaf: LeafSpec; params: Params }
   | { type: "setParams"; params: Params }
+  /** Growing leaves: multiply the growth rates by this (1 = as in the model). Kept across loads. */
+  | { type: "setGrowth"; scale: number }
   | { type: "play" }
   | { type: "pause" }
   /** Advance by this many simulated seconds, then pause. */

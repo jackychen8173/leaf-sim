@@ -13,6 +13,7 @@ const post = (message: FromWorker, transfer: Transferable[] = []) =>
 
 let sim: Simulation | null = null;
 let mech: VleafMechanics | null = null;
+let growthScale = 1;
 let fresh = true;
 let slice = 10;
 let yUp = false;
@@ -165,7 +166,7 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
         stop();
         const built = buildLeaf(msg.leaf);
         sim = new Simulation(built.tissue, msg.params, built.simOptions);
-        mech = built.mech ? new VleafMechanics(built.tissue, built.mech, 1) : null;
+        mech = built.mech ? new VleafMechanics(built.tissue, { ...built.mech, growth_scale: growthScale }, 1) : null;
         fresh = true;
         slice = built.slice;
         yUp = built.yUp;
@@ -176,6 +177,10 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
       }
       case "setParams":
         if (sim) sim.setParams(msg.params as Params);
+        break;
+      case "setGrowth":
+        growthScale = msg.scale > 0 ? msg.scale : 1;
+        if (mech) mech.p.growth_scale = growthScale;
         break;
       case "play":
         if (sim && !running) { running = true; lastTick = performance.now(); owed = 0; postStatus(); schedule(); }
