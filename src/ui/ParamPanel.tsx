@@ -55,7 +55,16 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
   const copyTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
-  const anyChanged = PARAM_DEFS.some((d) => params[d.key] !== baseline[d.key]) || (growth !== undefined && growth.value !== 1);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (showAll && !dialog.open) dialog.showModal();
+    else if (!showAll && dialog.open) dialog.close();
+  }, [showAll]);
+
+  const changedCount = PARAM_DEFS.filter((d) => params[d.key] !== baseline[d.key]).length;
+  const anyChanged =PARAM_DEFS.some((d) => params[d.key] !== baseline[d.key]) || (growth !== undefined && growth.value !== 1);
 
   async function copyToml() {
     let outcome: "yes" | "failed" = "yes";
@@ -120,38 +129,64 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
         );
       })}
 
-      <button
-        type="button"
-        className="link-btn"
-        aria-expanded={showAll}
-        aria-controls="all-values"
-        onClick={() => setShowAll((v) => !v)}
-      >
-        {showAll ? "hide the other values" : `the other ${PARAM_DEFS.filter((d) => !d.main).length} values`}
-      </button>
+      <button type="button" className="btn show-all" onClick={() => setShowAll(true)}>Show all values</button>
 
-      {showAll && (
-        <div id="all-values" className="all-values">
-          {ALL_GROUPS.map((group) => {
-            const defs = PARAM_DEFS.filter((d) => d.group === group && !d.main);
-            if (defs.length === 0) return null;
-            return (
-              <div key={group} className="param-group">
-                <h3>{GROUP_LABELS[group]}</h3>
-                {defs.map((def) => (
-                  <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider={false} onSet={(v) => setOne(def, v)} />
-                ))}
-              </div>
-            );
-          })}
-          <div className="button-row">
-            <button type="button" className="btn" onClick={() => void copyToml()}>Copy as params.toml</button>
-            <span className="copied small" role="status">
-              {copied === "yes" ? "Copied" : copied === "failed" ? "Could not copy" : ""}
-            </span>
+      {/* Every parameter in one window, laid out like VirtualLeaf's parameter dialog. Changes apply at once. */}
+      <dialog
+        ref={dialogRef}
+        className="values-dialog"
+        aria-labelledby="values-heading"
+        onClose={() => setShowAll(false)}
+        onClick={(e) => { if (e.target === dialogRef.current) setShowAll(false); }}
+      >
+        {showAll && (
+          <div className="values-box">
+            <div className="values-head">
+              <h2 id="values-heading">All values</h2>
+              <p className="muted">
+                {changedCount === 0 ? "Nothing changed from the experiment's values." : `${changedCount} changed from the experiment's values.`}
+                {" "}Changes apply straight away.
+              </p>
+            </div>
+            <div className="values-body">
+              {ALL_GROUPS.map((group) => {
+                const defs = PARAM_DEFS.filter((d) => d.group === group);
+                if (defs.length === 0) return null;
+                return (
+                  <section key={group} className="values-group">
+                    <h3>{GROUP_LABELS[group]}</h3>
+                    {defs.map((def) => {
+                      const changed = params[def.key] !== baseline[def.key];
+                      const id = `all-${def.key}`;
+                      return (
+                        <div key={def.key} className="values-row">
+                          <label htmlFor={id} title={def.help}>
+                            {changed && <span className="changed-mark" title={`Was ${sig(baseline[def.key], 4)}`} />}
+                            {def.label}
+                            <span className="values-code">{def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}{def.key}</span>
+                          </label>
+                          <NumberField id={id} value={params[def.key]} onChange={(v) => setOne(def, v)} min={def.min < 0 ? -Infinity : 0} />
+                        </div>
+                      );
+                    })}
+                  </section>
+                );
+              })}
+            </div>
+            <div className="values-foot">
+              <button type="button" className="btn" disabled={!anyChanged} onClick={() => { onChange({ ...baseline }); growth?.onChange(1); }}>
+                Undo all changes
+              </button>
+              <button type="button" className="btn" onClick={() => void copyToml()}>Copy as params.toml</button>
+              <span className="copied small" role="status">
+                {copied === "yes" ? "Copied" : copied === "failed" ? "Could not copy" : ""}
+              </span>
+              <span className="spacer" />
+              <button type="button" className="btn btn-primary" onClick={() => setShowAll(false)}>Close</button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </dialog>
     </section>
   );
 }
