@@ -133,5 +133,14 @@ describe("Growing half-disc leaf", () => {
     const ratio = (maxY - minY) / width;             // a half-disc is 0.5
     expect(ratio).toBeGreaterThan(0.4);
     expect(ratio).toBeLessThan(0.6);
+    // Every edge node off the base lies on the half-circle (new nodes may sit a chord's sag inside it).
+    for (const w of t.walls) {
+      if (w.c2 !== -1) continue;
+      for (const n of w.nodes) {
+        if (t.nodeY[n] === t.pinY) continue;
+        const d = Math.hypot(t.nodeX[n] - t.arcCentreX!, t.nodeY[n] - t.pinY!);
+        expect(Math.abs(d - m.arcRadius)).toBeLessThan(0.5);
+      }
+    }
   }, 60000);
 });

@@ -24,9 +24,9 @@ export interface HalfDiscOptions {
 }
 
 /**
- * Growth settings for this leaf. Every cell enlarges at the same rate, so the leaf scales up evenly and
- * stays a half-disc. (VirtualLeaf's PATPD rule grows only the margin cells, which buckles the edge into
- * lobes on this shape.) The edge may not fold into the leaf.
+ * Growth settings for this leaf. Every cell enlarges at the same rate, and the leaf edge is held on a
+ * half-circle sized to the cells' total target area (tissue.arcCentreX), so the leaf stays a semicircle.
+ * (VirtualLeaf's PATPD rule grows only the margin cells, which buckles the edge into lobes on this shape.)
  */
 export const HALF_DISC_GROWTH = { uniform_growth: 0.3, keep_edge_out: 1 };
 
@@ -55,6 +55,7 @@ export function makeHalfDisc(options: Partial<HalfDiscOptions> = {}): Tissue {
     if (outer[n] && Math.abs(t.nodeY[n] - baseY) < 0.3 * spacing) t.nodeY[n] = baseY;
   }
   t.pinY = baseY;
+  t.arcCentreX = centreX;
 
   subdivide(t, MAX_SEGMENT);
 

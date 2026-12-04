@@ -55,6 +55,11 @@ export interface Tissue {
   nodeTargetLength: number;
   /** When set, outer nodes lying exactly on this y stay on it during growth (a straight leaf base). */
   pinY?: number;
+  /**
+   * With pinY: the rest of the leaf edge stays on a half-circle centred at (arcCentreX, pinY).
+   * Its radius follows the cells' total target area, so the leaf grows as a semicircle.
+   */
+  arcCentreX?: number;
 }
 
 export function emptyTissue(): Tissue {

@@ -121,6 +121,41 @@ export class VleafMechanics {
     this.p = params;
     this.rand = makeRandom(seed);
     this.rebuild();
+    this.fitArc();
+  }
+
+  /** Radius of the half-circle the leaf edge is held on (0 when the leaf has none). */
+  arcRadius = 0;
+  private cornerA = -1;
+  private cornerB = -1;
+
+  /**
+   * For a semicircle leaf (tissue.arcCentreX set): size the half-circle to the cells' total target area
+   * and put every edge node that is not on the base onto it. The two base corners sit where it meets the base.
+   */
+  fitArc(): void {
+    const t = this.t, cx = t.arcCentreX, by = t.pinY;
+    if (cx === undefined || by === undefined) return;
+    const X = t.nodeX, Y = t.nodeY;
+    let total = 0;
+    for (const cell of t.cells) total += cell.targetArea;
+    const R = Math.sqrt(2 * total / Math.PI);
+    this.arcRadius = R;
+    let a = -1, b = -1;
+    for (let n = 0; n < X.length; n++) {
+      if (!this.nodeOuter[n]) continue;
+      if (Y[n] === by) {
+        if (a < 0 || X[n] < X[a]) a = n;
+        if (b < 0 || X[n] > X[b]) b = n;
+        continue;
+      }
+      const dx = X[n] - cx, dy = Y[n] - by, d = Math.hypot(dx, dy);
+      if (d > 0) { X[n] = cx + dx * R / d; Y[n] = by + dy * R / d; }
+    }
+    this.cornerA = a; this.cornerB = b;
+    if (a >= 0) X[a] = cx - R;
+    if (b >= 0) X[b] = cx + R;
+    t.cells.forEach((cell, ci) => { this.area[ci] = Math.abs(signedArea(t, cell)); });
   }
 
   /** Recompute the lookup tables after cells, walls or rings change. */
@@ -167,6 +202,7 @@ export class VleafMechanics {
     const L0 = t.nodeTargetLength;
     const yieldAt = p.yielding_threshold * L0;
     const pinY = t.pinY;
+    const arcX = pinY === undefined ? undefined : t.arcCentreX;
     const nn = X.length;
     const order = new Int32Array(nn);
     for (let i = 0; i < nn; i++) order[i] = i;
@@ -183,10 +219,26 @@ export class VleafMechanics {
       const node = order[q];
       const own = this.owners[node];
       if (own.length === 0) continue;
-      const rx = p.mc_stepsize * (this.rand() - 0.5);
+      let rx = p.mc_stepsize * (this.rand() - 0.5);
       let ry = p.mc_stepsize * (this.rand() - 0.5);
-      if (pinY !== undefined && this.nodeOuter[node] && Y[node] === pinY) ry = 0;   // base nodes slide along the base only
-      const ox = X[node], oy = Y[node], nx = ox + rx, ny = oy + ry;
+      const ox = X[node], oy = Y[node];
+      if (pinY !== undefined && this.nodeOuter[node]) {
+        if (oy === pinY) {
+          ry = 0;                                            // base nodes slide along the base only
+          if (arcX !== undefined) {
+            if (node === this.cornerA || node === this.cornerB) continue;      // corners stay put
+            if (Math.abs(ox + rx - arcX) >= this.arcRadius) continue;
+          }
+        } else if (arcX !== undefined) {
+          // Edge nodes slide along the half-circle only.
+          const dx = ox + rx - arcX, dy = oy + ry - pinY, d = Math.hypot(dx, dy);
+          if (d === 0) continue;
+          const px = arcX + dx * this.arcRadius / d, py = pinY + dy * this.arcRadius / d;
+          if ((py - pinY) * (oy - pinY) <= 0) continue;      // would cross the base line
+          rx = px - ox; ry = py - oy;
+        }
+      }
+      const nx = ox + rx, ny = oy + ry;
       let areaDh = 0, lengthDh = 0, rejected = false;
       deltas.length = 0;
       this.tried++;
@@ -330,6 +382,7 @@ export class VleafMechanics {
         if (this.divide(i)) { divided++; margin = boundaryFlags(t); }
       }
     }
+    this.fitArc();
     return divided;
   }
 

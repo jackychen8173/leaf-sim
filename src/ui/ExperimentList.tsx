@@ -16,7 +16,7 @@ const FIRST_SIX: { id: string; name: ReactNode }[] = [
   { id: "cals3", name: <i>cals3</i> },
   { id: "gsl8", name: <i>gsl8</i> },
   { id: "growing", name: "Growing leaf" },
-  { id: "growing-halfdisc", name: "Growing half-disc" },
+  { id: "growing-halfdisc", name: "Growing semicircle" },
   { id: "iaa", name: "Added auxin at the tip" },
 ];
 
