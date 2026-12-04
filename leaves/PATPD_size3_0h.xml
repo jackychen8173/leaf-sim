@@ -1,0 +1,2219 @@
+<!DOCTYPE leaf>
+<leaf date="Tue Nov 21 17:58:22 2023" name="C:/Users/david_holloway/OneDrive - BCIT/Plant Research/VirtualLeaf/VirtualLeaf2021-main/VirtualLeaf2021-main/data/leaves/PATPD_size3_0h.xml" simtime="0">
+  <parameter>
+    <par name="arrowcolor" val="white"/>
+    <par name="arrowsize" val="10"/>
+    <par name="textcolor" val="red"/>
+    <par name="cellnumsize" val="1"/>
+    <par name="nodenumsize" val="1"/>
+    <par name="node_mag" val="1"/>
+    <par name="outlinewidth" val="1"/>
+    <par name="cell_outline_color" val="forestgreen"/>
+    <par name="resize_stride" val="10"/>
+    <par name="export_interval" val="0"/>
+    <par name="export_fn_prefix" val="cell."/>
+    <par name="storage_stride" val="100000"/>
+    <par name="xml_storage_stride" val="50000"/>
+    <par name="datadir" val="data"/>
+    <par name="T" val="1"/>
+    <par name="lambda_length" val="100"/>
+    <par name="yielding_threshold" val="4"/>
+    <par name="lambda_celllength" val="0"/>
+    <par name="target_length" val="60"/>
+    <par name="cell_expansion_rate" val="0.15"/>
+    <par name="cell_div_expansion_rate" val="10"/>
+    <par name="auxin_dependent_growth" val="true"/>
+    <par name="ode_accuracy" val="0.0001"/>
+    <par name="mc_stepsize" val="0.4"/>
+    <par name="mc_cell_stepsize" val="0.2"/>
+    <par name="energy_threshold" val="1000"/>
+    <par name="bend_lambda" val="0"/>
+    <par name="alignment_lambda" val="0"/>
+    <par name="rel_cell_div_threshold" val="2"/>
+    <par name="rel_perimeter_stiffness" val="2"/>
+    <par name="collapse_node_threshold" val="0.05"/>
+    <par name="morphogen_div_threshold" val="0.2"/>
+    <par name="morphogen_expansion_threshold" val="0.01"/>
+    <par name="copy_wall" val="true"/>
+    <par name="source" val="0"/>
+    <par name="D">
+      <valarray>
+        <val v="0.8"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </valarray>
+    </par>
+    <par name="initval">
+      <valarray>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </valarray>
+    </par>
+    <par name="k1" val="0.004"/>
+    <par name="k2" val="0.004"/>
+    <par name="r" val="100"/>
+    <par name="kr" val="100"/>
+    <par name="km" val="1"/>
+    <par name="Pi_tot" val="1"/>
+    <par name="transport" val="1"/>
+    <par name="ka" val="1"/>
+    <par name="pin_prod" val="0.005"/>
+    <par name="pin_prod_in_epidermis" val="0"/>
+    <par name="pin_breakdown" val="0.01"/>
+    <par name="pin_breakdown_internal" val="100"/>
+    <par name="aux1prod" val="30"/>
+    <par name="aux1prodmeso" val="0"/>
+    <par name="aux1decay" val="0.5"/>
+    <par name="aux1decaymeso" val="0"/>
+    <par name="aux1transport" val="0"/>
+    <par name="aux_cons" val="0.0001"/>
+    <par name="aux_breakdown" val="0"/>
+    <par name="kaux1" val="1"/>
+    <par name="kap" val="1"/>
+    <par name="leaf_tip_source" val="0.01"/>
+    <par name="sam_efflux" val="0"/>
+    <par name="sam_auxin" val="0"/>
+    <par name="sam_auxin_breakdown" val="100"/>
+    <par name="van3prod" val="0.0001"/>
+    <par name="van3autokat" val="0"/>
+    <par name="van3sat" val="0.03"/>
+    <par name="k2van3" val="0.05"/>
+    <par name="dt" val="0.1"/>
+    <par name="rd_dt" val="10"/>
+    <par name="movie" val="true"/>
+    <par name="nit" val="100000"/>
+    <par name="maxt" val="1e+06"/>
+    <par name="rseed" val="-1"/>
+    <par name="constituous_expansion_limit" val="16"/>
+    <par name="vessel_inh_level" val="1"/>
+    <par name="vessel_expansion_rate" val="0.25"/>
+    <par name="d" val="0.004"/>
+    <par name="e" val="5e-05"/>
+    <par name="f" val="0"/>
+    <par name="c" val="1.2"/>
+    <par name="mu" val="1.4"/>
+    <par name="nu" val="1"/>
+    <par name="rho0" val="0"/>
+    <par name="rho1" val="-1"/>
+    <par name="c0" val="-1"/>
+    <par name="gamma" val="0.2"/>
+    <par name="eps" val="0"/>
+    <par name="betaN" val="0"/>
+    <par name="gammaN" val="0"/>
+    <par name="betaD" val="0"/>
+    <par name="gammaD" val="0"/>
+    <par name="betaR" val="0"/>
+    <par name="gammaR" val="0"/>
+    <par name="tau" val="0"/>
+    <par name="kt" val="0"/>
+    <par name="kc" val="0"/>
+    <par name="krs" val="0"/>
+    <par name="k">
+      <valarray>
+        <val v="20"/>
+        <val v="100"/>
+        <val v="100"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </valarray>
+    </par>
+    <par name="i1" val="0"/>
+    <par name="i2" val="0"/>
+    <par name="b4" val="false"/>
+    <par name="dir1" val="."/>
+    <par name="dir2" val="."/>
+  </parameter>
+  <nodes n="147" target_length="3.09017">
+    <node boundary="true" fixed="false" sam="false" x="-50.7428" y="13.6107"/>
+    <node boundary="true" fixed="false" sam="false" x="-44.3033" y="-21.0988"/>
+    <node boundary="true" fixed="false" sam="false" x="5.07801" y="-52.5583"/>
+    <node boundary="true" fixed="false" sam="false" x="13.566" y="-48.7166"/>
+    <node boundary="true" fixed="false" sam="false" x="41.1564" y="-32.9304"/>
+    <node boundary="true" fixed="false" sam="false" x="53.0218" y="-2.14573"/>
+    <node boundary="true" fixed="false" sam="false" x="46.6134" y="32.8989"/>
+    <node boundary="true" fixed="false" sam="false" x="25.7243" y="46.9825"/>
+    <node boundary="true" fixed="false" sam="false" x="-7.26166" y="53.5279"/>
+    <node boundary="true" fixed="false" sam="false" x="-45.9206" y="30.7607"/>
+    <node boundary="true" fixed="false" sam="false" x="-45.3919" y="-11.4386"/>
+    <node boundary="true" fixed="false" sam="false" x="50.9509" y="7.1281"/>
+    <node boundary="false" fixed="false" sam="false" x="-19.9182" y="-3.58475"/>
+    <node boundary="false" fixed="false" sam="false" x="36.9388" y="10.7689"/>
+    <node boundary="true" fixed="false" sam="false" x="-23.728" y="46.0174"/>
+    <node boundary="false" fixed="false" sam="false" x="10.0519" y="6.45259"/>
+    <node boundary="false" fixed="false" sam="false" x="-17.8549" y="33.2644"/>
+    <node boundary="false" fixed="false" sam="false" x="6.30479" y="18.4007"/>
+    <node boundary="false" fixed="false" sam="false" x="1.79517" y="-5.73807"/>
+    <node boundary="false" fixed="false" sam="false" x="8.40081" y="-28.5868"/>
+    <node boundary="false" fixed="false" sam="false" x="3.61467" y="-11.9905"/>
+    <node boundary="true" fixed="false" sam="false" x="-36.9029" y="-38.352"/>
+    <node boundary="true" fixed="false" sam="false" x="22.156" y="-49.5387"/>
+    <node boundary="true" fixed="false" sam="false" x="46.8403" y="-17.9167"/>
+    <node boundary="true" fixed="false" sam="false" x="42.4969" y="-24.1193"/>
+    <node boundary="false" fixed="false" sam="false" x="8.77405" y="-2.01976"/>
+    <node boundary="false" fixed="false" sam="false" x="35.9358" y="-20.6718"/>
+    <node boundary="false" fixed="false" sam="false" x="14.948" y="-6.43102"/>
+    <node boundary="false" fixed="false" sam="false" x="-27.2546" y="-2.12729"/>
+    <node boundary="false" fixed="false" sam="false" x="-16.4947" y="26.4109"/>
+    <node boundary="false" fixed="false" sam="false" x="-27.5943" y="2.81737"/>
+    <node boundary="false" fixed="false" sam="false" x="-22.1183" y="24.033"/>
+    <node boundary="true" fixed="false" sam="false" x="32.2085" y="42.1807"/>
+    <node boundary="false" fixed="false" sam="false" x="4.26522" y="24.3821"/>
+    <node boundary="false" fixed="false" sam="false" x="22.5833" y="33.9945"/>
+    <node boundary="false" fixed="false" sam="false" x="8.58709" y="27.9366"/>
+    <node boundary="false" fixed="false" sam="false" x="-13.48" y="-7.23397"/>
+    <node boundary="true" fixed="false" sam="false" x="-21.7493" y="-48.0222"/>
+    <node boundary="false" fixed="false" sam="false" x="-11.0831" y="-26.7008"/>
+    <node boundary="false" fixed="false" sam="false" x="-19.3526" y="-42.0389"/>
+    <node boundary="true" fixed="false" sam="false" x="-13.5125" y="-51.9859"/>
+    <node boundary="true" fixed="false" sam="false" x="52.3805" y="16.0976"/>
+    <node boundary="true" fixed="false" sam="false" x="18.1085" y="49.5155"/>
+    <node boundary="false" fixed="false" sam="false" x="-6.68525" y="-4.02177"/>
+    <node boundary="false" fixed="false" sam="false" x="-10.0654" y="23.4945"/>
+    <node boundary="false" fixed="false" sam="false" x="-8.45207" y="1.59412"/>
+    <node boundary="false" fixed="false" sam="false" x="-11.9727" y="17.8418"/>
+    <node boundary="true" fixed="false" sam="false" x="1.65842" y="50.7765"/>
+    <node boundary="false" fixed="false" sam="false" x="-2.15617" y="26.4584"/>
+    <node boundary="false" fixed="false" sam="false" x="0.707943" y="44.7856"/>
+    <node boundary="false" fixed="false" sam="false" x="-1.00598" y="32.7199"/>
+    <node boundary="true" fixed="false" sam="false" x="-30.4245" y="-44.9841"/>
+    <node boundary="false" fixed="false" sam="false" x="8.50249" y="-34.5508"/>
+    <node boundary="false" fixed="false" sam="false" x="-12.2058" y="-32.3235"/>
+    <node boundary="false" fixed="false" sam="false" x="2.79228" y="-35.0468"/>
+    <node boundary="false" fixed="false" sam="false" x="-7.22933" y="-34.1797"/>
+    <node boundary="true" fixed="false" sam="false" x="-39.6761" y="-29.6287"/>
+    <node boundary="false" fixed="false" sam="false" x="-14.4756" y="-15.2855"/>
+    <node boundary="false" fixed="false" sam="false" x="-29.6695" y="-23.5478"/>
+    <node boundary="false" fixed="false" sam="false" x="-20.1369" y="-18.1155"/>
+    <node boundary="true" fixed="false" sam="false" x="-48.0455" y="-3.68664"/>
+    <node boundary="false" fixed="false" sam="false" x="31.9171" y="15.0637"/>
+    <node boundary="false" fixed="false" sam="false" x="28.3369" y="36.5145"/>
+    <node boundary="false" fixed="false" sam="false" x="33.1947" y="26.3605"/>
+    <node boundary="false" fixed="false" sam="false" x="30.9836" y="31.5689"/>
+    <node boundary="false" fixed="false" sam="false" x="13.0902" y="-39.884"/>
+    <node boundary="false" fixed="false" sam="false" x="28.6509" y="-19.8172"/>
+    <node boundary="false" fixed="false" sam="false" x="17.6286" y="-35.2851"/>
+    <node boundary="false" fixed="false" sam="false" x="25.1739" y="-25.2352"/>
+    <node boundary="false" fixed="false" sam="false" x="42.2596" y="6.81907"/>
+    <node boundary="false" fixed="false" sam="false" x="21.7596" y="-9.71524"/>
+    <node boundary="false" fixed="false" sam="false" x="38.2247" y="1.49756"/>
+    <node boundary="false" fixed="false" sam="false" x="31.4245" y="-6.32723"/>
+    <node boundary="true" fixed="false" sam="false" x="-48.2005" y="22.465"/>
+    <node boundary="false" fixed="false" sam="false" x="-31.62" y="17.9152"/>
+    <node boundary="false" fixed="false" sam="false" x="-42.5066" y="21.7395"/>
+    <node boundary="false" fixed="false" sam="false" x="-36.9475" y="20.2383"/>
+    <node boundary="true" fixed="false" sam="false" x="-40.4824" y="37.4362"/>
+    <node boundary="true" fixed="false" sam="false" x="40.3296" y="39.1241"/>
+    <node boundary="false" fixed="false" sam="false" x="15.1924" y="9.58582"/>
+    <node boundary="false" fixed="false" sam="false" x="-39.686" y="-8.27822"/>
+    <node boundary="true" fixed="false" sam="false" x="30.115" y="-46.4973"/>
+    <node boundary="true" fixed="false" sam="false" x="-16.4308" y="51.738"/>
+    <node boundary="true" fixed="false" sam="false" x="49.8472" y="24.7822"/>
+    <node boundary="false" fixed="false" sam="false" x="34.7339" y="20.9438"/>
+    <node boundary="false" fixed="false" sam="false" x="44.7791" y="23.6864"/>
+    <node boundary="false" fixed="false" sam="false" x="39.7061" y="22.3469"/>
+    <node boundary="false" fixed="false" sam="false" x="12.5282" y="31.8793"/>
+    <node boundary="true" fixed="false" sam="false" x="10.0757" y="49.2189"/>
+    <node boundary="false" fixed="false" sam="false" x="11.6903" y="37.6024"/>
+    <node boundary="false" fixed="false" sam="false" x="10.9102" y="43.4259"/>
+    <node boundary="false" fixed="false" sam="false" x="-18.7283" y="40.2244"/>
+    <node boundary="false" fixed="false" sam="false" x="-1.75862" y="39.1621"/>
+    <node boundary="false" fixed="false" sam="false" x="-13.1299" y="40.7195"/>
+    <node boundary="false" fixed="false" sam="false" x="-7.40633" y="40.3536"/>
+    <node boundary="false" fixed="false" sam="false" x="-27.522" y="7.77632"/>
+    <node boundary="false" fixed="false" sam="false" x="-12.787" y="12.0759"/>
+    <node boundary="false" fixed="false" sam="false" x="-22.666" y="9.26026"/>
+    <node boundary="false" fixed="false" sam="false" x="-17.732" y="10.6913"/>
+    <node boundary="false" fixed="false" sam="false" x="-28.1643" y="23.2795"/>
+    <node boundary="true" fixed="false" sam="false" x="-32.7191" y="41.4199"/>
+    <node boundary="false" fixed="false" sam="false" x="-30.5855" y="29.0961"/>
+    <node boundary="false" fixed="false" sam="false" x="-32.1124" y="35.1889"/>
+    <node boundary="false" fixed="false" sam="false" x="6.81945" y="12.238"/>
+    <node boundary="false" fixed="false" sam="false" x="-8.82879" y="7.64146"/>
+    <node boundary="false" fixed="false" sam="false" x="1.44404" y="11.1432"/>
+    <node boundary="false" fixed="false" sam="false" x="-3.79766" y="9.569"/>
+    <node boundary="false" fixed="false" sam="false" x="17.4918" y="30.1582"/>
+    <node boundary="false" fixed="false" sam="false" x="24.6896" y="14.5794"/>
+    <node boundary="false" fixed="false" sam="false" x="17.9934" y="24.2086"/>
+    <node boundary="false" fixed="false" sam="false" x="20.4376" y="18.8133"/>
+    <node boundary="true" fixed="false" sam="false" x="-48.6251" y="4.60291"/>
+    <node boundary="false" fixed="false" sam="false" x="-31.6602" y="11.018"/>
+    <node boundary="false" fixed="false" sam="false" x="-42.2995" y="4.84084"/>
+    <node boundary="false" fixed="false" sam="false" x="-36.5314" y="7.07725"/>
+    <node boundary="true" fixed="false" sam="false" x="49.8317" y="-11.1592"/>
+    <node boundary="false" fixed="false" sam="false" x="35.931" y="-4.81116"/>
+    <node boundary="false" fixed="false" sam="false" x="44.1063" y="-12.1687"/>
+    <node boundary="false" fixed="false" sam="false" x="38.918" y="-9.75356"/>
+    <node boundary="false" fixed="false" sam="false" x="23.7374" y="-15.5808"/>
+    <node boundary="false" fixed="false" sam="false" x="8.56675" y="-22.619"/>
+    <node boundary="false" fixed="false" sam="false" x="18.7769" y="-18.2211"/>
+    <node boundary="false" fixed="false" sam="false" x="13.7259" y="-20.5686"/>
+    <node boundary="true" fixed="false" sam="false" x="35.8546" y="-40.0963"/>
+    <node boundary="false" fixed="false" sam="false" x="22.7085" y="-31.2315"/>
+    <node boundary="false" fixed="false" sam="false" x="31.4037" y="-37.3111"/>
+    <node boundary="false" fixed="false" sam="false" x="26.982" y="-34.4049"/>
+    <node boundary="false" fixed="false" sam="false" x="21.2411" y="10.4524"/>
+    <node boundary="false" fixed="false" sam="false" x="26.5986" y="-6.02957"/>
+    <node boundary="false" fixed="false" sam="false" x="24.3196" y="5.46356"/>
+    <node boundary="false" fixed="false" sam="false" x="26.1113" y="-0.110353"/>
+    <node boundary="false" fixed="false" sam="false" x="4.35505" y="-18.4012"/>
+    <node boundary="false" fixed="false" sam="false" x="-10.8171" y="-21.0463"/>
+    <node boundary="false" fixed="false" sam="false" x="-0.40685" y="-20.6251"/>
+    <node boundary="false" fixed="false" sam="false" x="-5.52576" y="-21.4784"/>
+    <node boundary="false" fixed="false" sam="false" x="-17.6889" y="-35.8192"/>
+    <node boundary="false" fixed="false" sam="false" x="-32.9352" y="-27.7725"/>
+    <node boundary="false" fixed="false" sam="false" x="-22.5992" y="-32.8026"/>
+    <node boundary="false" fixed="false" sam="false" x="-27.6863" y="-30.1315"/>
+    <node boundary="false" fixed="false" sam="false" x="-33.5648" y="-6.14579"/>
+    <node boundary="false" fixed="false" sam="false" x="-26.3021" y="-19.4737"/>
+    <node boundary="false" fixed="false" sam="false" x="-32.5965" y="-11.3536"/>
+    <node boundary="false" fixed="false" sam="false" x="-30.1155" y="-15.908"/>
+    <node boundary="true" fixed="false" sam="false" x="-4.25512" y="-52.5743"/>
+    <node boundary="false" fixed="false" sam="false" x="-2.63606" y="-36.6605"/>
+    <node boundary="false" fixed="false" sam="false" x="-4.18012" y="-47.2266"/>
+    <node boundary="false" fixed="false" sam="false" x="-3.62667" y="-41.9487"/>
+  </nodes>
+  <cells base_area="293.893" magnfication="1" n="32" nchem="3" offsetx="0" offsety="0">
+    <cell area="261.664" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="0" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.157" target_length="60">
+      <node n="61"/>
+      <node n="84"/>
+      <node n="63"/>
+      <node n="64"/>
+      <node n="62"/>
+      <node n="34"/>
+      <node n="107"/>
+      <node n="109"/>
+      <node n="110"/>
+      <node n="108"/>
+      <wall w="5"/>
+      <wall w="13"/>
+      <wall w="11"/>
+      <wall w="36"/>
+      <wall w="37"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="275.528" at_boundary="true" boundary="0" cell_type="1" dead="false" div_counter="5" fixed="false" index="1" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.46" target_length="60">
+      <node n="55"/>
+      <node n="53"/>
+      <node n="135"/>
+      <node n="39"/>
+      <node n="37"/>
+      <node n="40"/>
+      <node n="143"/>
+      <node n="145"/>
+      <node n="146"/>
+      <node n="144"/>
+      <wall w="3"/>
+      <wall w="2"/>
+      <wall w="81"/>
+      <wall w="87"/>
+      <wall w="88"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="272.587" at_boundary="true" boundary="0" cell_type="3" dead="false" div_counter="5" fixed="false" index="2" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.592" target_length="60">
+      <node n="77"/>
+      <node n="9"/>
+      <node n="73"/>
+      <node n="75"/>
+      <node n="76"/>
+      <node n="74"/>
+      <node n="99"/>
+      <node n="101"/>
+      <node n="102"/>
+      <node n="100"/>
+      <wall w="7"/>
+      <wall w="8"/>
+      <wall w="24"/>
+      <wall w="25"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-2"/>
+      </chem>
+    </cell>
+    <cell area="276.986" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="3" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.764" target_length="60">
+      <node n="19"/>
+      <node n="52"/>
+      <node n="65"/>
+      <node n="67"/>
+      <node n="124"/>
+      <node n="68"/>
+      <node n="66"/>
+      <node n="119"/>
+      <node n="121"/>
+      <node n="122"/>
+      <node n="120"/>
+      <wall w="90"/>
+      <wall w="62"/>
+      <wall w="54"/>
+      <wall w="55"/>
+      <wall w="56"/>
+      <wall w="60"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="302.765" at_boundary="true" boundary="0" cell_type="2" dead="false" div_counter="5" fixed="false" index="4" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.852" target_length="0">
+      <node n="72"/>
+      <node n="128"/>
+      <node n="70"/>
+      <node n="119"/>
+      <node n="66"/>
+      <node n="26"/>
+      <node n="24"/>
+      <node n="23"/>
+      <node n="115"/>
+      <node n="117"/>
+      <node n="118"/>
+      <node n="116"/>
+      <wall w="64"/>
+      <wall w="58"/>
+      <wall w="67"/>
+      <wall w="49"/>
+      <wall w="50"/>
+      <wall w="54"/>
+      <wall w="65"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-1"/>
+      </chem>
+    </cell>
+    <cell area="279.686" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="5" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.804" target_length="0">
+      <node n="46"/>
+      <node n="44"/>
+      <node n="29"/>
+      <node n="31"/>
+      <node n="99"/>
+      <node n="74"/>
+      <node n="112"/>
+      <node n="95"/>
+      <node n="97"/>
+      <node n="98"/>
+      <node n="96"/>
+      <wall w="27"/>
+      <wall w="21"/>
+      <wall w="32"/>
+      <wall w="9"/>
+      <wall w="22"/>
+      <wall w="24"/>
+      <wall w="48"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="281.982" at_boundary="true" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="6" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="322.07" target_length="0">
+      <node n="47"/>
+      <node n="49"/>
+      <node n="92"/>
+      <node n="50"/>
+      <node n="48"/>
+      <node n="33"/>
+      <node n="35"/>
+      <node n="87"/>
+      <node n="89"/>
+      <node n="90"/>
+      <node n="88"/>
+      <wall w="39"/>
+      <wall w="33"/>
+      <wall w="0"/>
+      <wall w="20"/>
+      <wall w="15"/>
+      <wall w="18"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-10"/>
+      </chem>
+    </cell>
+    <cell area="249.5" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="7" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.735" target_length="0">
+      <node n="59"/>
+      <node n="57"/>
+      <node n="36"/>
+      <node n="12"/>
+      <node n="28"/>
+      <node n="139"/>
+      <node n="141"/>
+      <node n="142"/>
+      <node n="140"/>
+      <wall w="46"/>
+      <wall w="23"/>
+      <wall w="76"/>
+      <wall w="78"/>
+      <wall w="82"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="256.655" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="8" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.929" target_length="0">
+      <node n="45"/>
+      <node n="43"/>
+      <node n="18"/>
+      <node n="25"/>
+      <node n="15"/>
+      <node n="103"/>
+      <node n="105"/>
+      <node n="106"/>
+      <node n="104"/>
+      <wall w="38"/>
+      <wall w="69"/>
+      <wall w="73"/>
+      <wall w="57"/>
+      <wall w="30"/>
+      <wall w="31"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="256.801" at_boundary="true" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="9" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="322.095" target_length="0">
+      <node n="49"/>
+      <node n="47"/>
+      <node n="8"/>
+      <node n="82"/>
+      <node n="14"/>
+      <node n="91"/>
+      <node n="93"/>
+      <node n="94"/>
+      <node n="92"/>
+      <wall w="1"/>
+      <wall w="28"/>
+      <wall w="18"/>
+      <wall w="19"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-10"/>
+      </chem>
+    </cell>
+    <cell area="283.489" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="10" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.96" target_length="0">
+      <node n="38"/>
+      <node n="53"/>
+      <node n="55"/>
+      <node n="144"/>
+      <node n="54"/>
+      <node n="52"/>
+      <node n="19"/>
+      <node n="120"/>
+      <node n="131"/>
+      <node n="133"/>
+      <node n="134"/>
+      <node n="132"/>
+      <wall w="2"/>
+      <wall w="79"/>
+      <wall w="55"/>
+      <wall w="71"/>
+      <wall w="72"/>
+      <wall w="92"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="266.333" at_boundary="true" boundary="0" cell_type="1" dead="false" div_counter="5" fixed="false" index="11" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.335" target_length="0">
+      <node n="56"/>
+      <node n="21"/>
+      <node n="51"/>
+      <node n="37"/>
+      <node n="39"/>
+      <node n="135"/>
+      <node n="137"/>
+      <node n="138"/>
+      <node n="136"/>
+      <wall w="3"/>
+      <wall w="4"/>
+      <wall w="84"/>
+      <wall w="77"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="260.84" at_boundary="true" boundary="0" cell_type="3" dead="false" div_counter="5" fixed="false" index="12" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.732" target_length="0">
+      <node n="61"/>
+      <node n="13"/>
+      <node n="69"/>
+      <node n="11"/>
+      <node n="41"/>
+      <node n="83"/>
+      <node n="85"/>
+      <node n="86"/>
+      <node n="84"/>
+      <wall w="51"/>
+      <wall w="6"/>
+      <wall w="10"/>
+      <wall w="11"/>
+      <wall w="12"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-2"/>
+      </chem>
+    </cell>
+    <cell area="263.175" at_boundary="true" boundary="0" cell_type="1" dead="false" div_counter="5" fixed="false" index="13" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.789" target_length="0">
+      <node n="67"/>
+      <node n="65"/>
+      <node n="3"/>
+      <node n="22"/>
+      <node n="81"/>
+      <node n="123"/>
+      <node n="125"/>
+      <node n="126"/>
+      <node n="124"/>
+      <wall w="91"/>
+      <wall w="59"/>
+      <wall w="60"/>
+      <wall w="61"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="276.074" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="14" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.977" target_length="0">
+      <node n="72"/>
+      <node n="116"/>
+      <node n="71"/>
+      <node n="69"/>
+      <node n="13"/>
+      <node n="61"/>
+      <node n="108"/>
+      <node n="127"/>
+      <node n="129"/>
+      <node n="130"/>
+      <node n="128"/>
+      <wall w="5"/>
+      <wall w="6"/>
+      <wall w="42"/>
+      <wall w="53"/>
+      <wall w="65"/>
+      <wall w="66"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="261.836" at_boundary="true" boundary="0" cell_type="3" dead="false" div_counter="5" fixed="false" index="15" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.842" target_length="0">
+      <node n="74"/>
+      <node n="76"/>
+      <node n="75"/>
+      <node n="73"/>
+      <node n="0"/>
+      <node n="111"/>
+      <node n="113"/>
+      <node n="114"/>
+      <node n="112"/>
+      <wall w="8"/>
+      <wall w="9"/>
+      <wall w="43"/>
+      <wall w="44"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-2"/>
+      </chem>
+    </cell>
+    <cell area="264.276" at_boundary="true" boundary="0" cell_type="3" dead="false" div_counter="5" fixed="false" index="16" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.732" target_length="0">
+      <node n="6"/>
+      <node n="78"/>
+      <node n="32"/>
+      <node n="62"/>
+      <node n="64"/>
+      <node n="63"/>
+      <node n="84"/>
+      <node n="86"/>
+      <node n="85"/>
+      <node n="83"/>
+      <wall w="12"/>
+      <wall w="13"/>
+      <wall w="14"/>
+      <wall w="16"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-2"/>
+      </chem>
+    </cell>
+    <cell area="281.257" at_boundary="true" boundary="0" cell_type="4" dead="false" div_counter="5" fixed="false" index="17" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="322.07" target_length="0">
+      <node n="107"/>
+      <node n="34"/>
+      <node n="62"/>
+      <node n="32"/>
+      <node n="7"/>
+      <node n="42"/>
+      <node n="88"/>
+      <node n="90"/>
+      <node n="89"/>
+      <node n="87"/>
+      <wall w="15"/>
+      <wall w="16"/>
+      <wall w="40"/>
+      <wall w="17"/>
+      <wall w="36"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-3"/>
+      </chem>
+    </cell>
+    <cell area="245.5" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="18" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="322.095" target_length="0">
+      <node n="16"/>
+      <node n="29"/>
+      <node n="44"/>
+      <node n="48"/>
+      <node n="50"/>
+      <node n="92"/>
+      <node n="94"/>
+      <node n="93"/>
+      <node n="91"/>
+      <wall w="19"/>
+      <wall w="20"/>
+      <wall w="26"/>
+      <wall w="21"/>
+      <wall w="34"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="279.78" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="19" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.804" target_length="0">
+      <node n="30"/>
+      <node n="28"/>
+      <node n="12"/>
+      <node n="36"/>
+      <node n="43"/>
+      <node n="45"/>
+      <node n="104"/>
+      <node n="96"/>
+      <node n="98"/>
+      <node n="97"/>
+      <node n="95"/>
+      <wall w="22"/>
+      <wall w="23"/>
+      <wall w="75"/>
+      <wall w="47"/>
+      <wall w="35"/>
+      <wall w="30"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="260.761" at_boundary="true" boundary="0" cell_type="4" dead="false" div_counter="5" fixed="false" index="20" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.592" target_length="0">
+      <node n="31"/>
+      <node n="29"/>
+      <node n="16"/>
+      <node n="91"/>
+      <node n="14"/>
+      <node n="100"/>
+      <node n="102"/>
+      <node n="101"/>
+      <node n="99"/>
+      <wall w="25"/>
+      <wall w="26"/>
+      <wall w="27"/>
+      <wall w="28"/>
+      <wall w="29"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-3"/>
+      </chem>
+    </cell>
+    <cell area="264.451" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="21" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="320.929" target_length="0">
+      <node n="17"/>
+      <node n="33"/>
+      <node n="48"/>
+      <node n="44"/>
+      <node n="46"/>
+      <node n="96"/>
+      <node n="104"/>
+      <node n="106"/>
+      <node n="105"/>
+      <node n="103"/>
+      <wall w="31"/>
+      <wall w="32"/>
+      <wall w="33"/>
+      <wall w="34"/>
+      <wall w="35"/>
+      <wall w="41"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="295.39" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="22" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.157" target_length="0">
+      <node n="87"/>
+      <node n="35"/>
+      <node n="33"/>
+      <node n="17"/>
+      <node n="103"/>
+      <node n="15"/>
+      <node n="79"/>
+      <node n="127"/>
+      <node n="108"/>
+      <node n="110"/>
+      <node n="109"/>
+      <node n="107"/>
+      <wall w="37"/>
+      <wall w="38"/>
+      <wall w="39"/>
+      <wall w="40"/>
+      <wall w="41"/>
+      <wall w="42"/>
+      <wall w="70"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="293.238" at_boundary="true" boundary="0" cell_type="2" dead="false" div_counter="5" fixed="false" index="23" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="326.842" target_length="0">
+      <node n="60"/>
+      <node n="10"/>
+      <node n="80"/>
+      <node n="139"/>
+      <node n="28"/>
+      <node n="30"/>
+      <node n="95"/>
+      <node n="112"/>
+      <node n="114"/>
+      <node n="113"/>
+      <node n="111"/>
+      <wall w="44"/>
+      <wall w="45"/>
+      <wall w="46"/>
+      <wall w="47"/>
+      <wall w="48"/>
+      <wall w="85"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-1"/>
+      </chem>
+    </cell>
+    <cell area="245.372" at_boundary="true" boundary="0" cell_type="2" dead="false" div_counter="5" fixed="false" index="24" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.852" target_length="0">
+      <node n="5"/>
+      <node n="11"/>
+      <node n="69"/>
+      <node n="71"/>
+      <node n="116"/>
+      <node n="118"/>
+      <node n="117"/>
+      <node n="115"/>
+      <wall w="50"/>
+      <wall w="51"/>
+      <wall w="52"/>
+      <wall w="53"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-1"/>
+      </chem>
+    </cell>
+    <cell area="273.804" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="25" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.764" target_length="0">
+      <node n="70"/>
+      <node n="27"/>
+      <node n="25"/>
+      <node n="18"/>
+      <node n="20"/>
+      <node n="131"/>
+      <node n="120"/>
+      <node n="122"/>
+      <node n="121"/>
+      <node n="119"/>
+      <wall w="56"/>
+      <wall w="74"/>
+      <wall w="57"/>
+      <wall w="68"/>
+      <wall w="58"/>
+      <wall w="71"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="260.544" at_boundary="true" boundary="0" cell_type="1" dead="false" div_counter="5" fixed="false" index="26" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.789" target_length="0">
+      <node n="4"/>
+      <node n="24"/>
+      <node n="26"/>
+      <node n="66"/>
+      <node n="68"/>
+      <node n="124"/>
+      <node n="126"/>
+      <node n="125"/>
+      <node n="123"/>
+      <wall w="61"/>
+      <wall w="62"/>
+      <wall w="63"/>
+      <wall w="64"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="251.629" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="27" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.977" target_length="0">
+      <node n="79"/>
+      <node n="15"/>
+      <node n="25"/>
+      <node n="27"/>
+      <node n="70"/>
+      <node n="128"/>
+      <node n="130"/>
+      <node n="129"/>
+      <node n="127"/>
+      <wall w="66"/>
+      <wall w="67"/>
+      <wall w="68"/>
+      <wall w="69"/>
+      <wall w="70"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="261.435" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="28" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="324.96" target_length="0">
+      <node n="20"/>
+      <node n="18"/>
+      <node n="43"/>
+      <node n="36"/>
+      <node n="57"/>
+      <node n="132"/>
+      <node n="134"/>
+      <node n="133"/>
+      <node n="131"/>
+      <wall w="72"/>
+      <wall w="73"/>
+      <wall w="74"/>
+      <wall w="75"/>
+      <wall w="76"/>
+      <wall w="80"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="273.707" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="5" fixed="false" index="29" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.335" target_length="0">
+      <node n="53"/>
+      <node n="38"/>
+      <node n="132"/>
+      <node n="57"/>
+      <node n="59"/>
+      <node n="140"/>
+      <node n="58"/>
+      <node n="136"/>
+      <node n="138"/>
+      <node n="137"/>
+      <node n="135"/>
+      <wall w="77"/>
+      <wall w="78"/>
+      <wall w="79"/>
+      <wall w="80"/>
+      <wall w="81"/>
+      <wall w="86"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <cell area="274.625" at_boundary="true" boundary="0" cell_type="2" dead="false" div_counter="5" fixed="false" index="30" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.735" target_length="0">
+      <node n="80"/>
+      <node n="10"/>
+      <node n="1"/>
+      <node n="56"/>
+      <node n="136"/>
+      <node n="58"/>
+      <node n="140"/>
+      <node n="142"/>
+      <node n="141"/>
+      <node n="139"/>
+      <wall w="82"/>
+      <wall w="83"/>
+      <wall w="84"/>
+      <wall w="85"/>
+      <wall w="86"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="-1"/>
+      </chem>
+    </cell>
+    <cell area="267.908" at_boundary="true" boundary="0" cell_type="1" dead="false" div_counter="5" fixed="false" index="31" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="327.46" target_length="0">
+      <node n="2"/>
+      <node n="3"/>
+      <node n="65"/>
+      <node n="52"/>
+      <node n="54"/>
+      <node n="144"/>
+      <node n="146"/>
+      <node n="145"/>
+      <node n="143"/>
+      <wall w="88"/>
+      <wall w="89"/>
+      <wall w="90"/>
+      <wall w="91"/>
+      <wall w="92"/>
+      <chem n="3">
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+        <val v="1e-06"/>
+      </chem>
+    </cell>
+    <boundary_polygon area="8619.57" at_boundary="false" boundary="0" cell_type="0" dead="false" div_counter="0" fixed="false" index="-1" lambda_celllength="0" pin_fixed="false" source="false" stiffness="0" target_area="1" target_length="60">
+      <node n="0"/>
+      <node n="111"/>
+      <node n="60"/>
+      <node n="10"/>
+      <node n="1"/>
+      <node n="56"/>
+      <node n="21"/>
+      <node n="51"/>
+      <node n="37"/>
+      <node n="40"/>
+      <node n="143"/>
+      <node n="2"/>
+      <node n="3"/>
+      <node n="22"/>
+      <node n="81"/>
+      <node n="123"/>
+      <node n="4"/>
+      <node n="24"/>
+      <node n="23"/>
+      <node n="115"/>
+      <node n="5"/>
+      <node n="11"/>
+      <node n="41"/>
+      <node n="83"/>
+      <node n="6"/>
+      <node n="78"/>
+      <node n="32"/>
+      <node n="7"/>
+      <node n="42"/>
+      <node n="88"/>
+      <node n="47"/>
+      <node n="8"/>
+      <node n="82"/>
+      <node n="14"/>
+      <node n="100"/>
+      <node n="77"/>
+      <node n="9"/>
+      <node n="73"/>
+      <wall w="45"/>
+      <wall w="52"/>
+      <wall w="1"/>
+      <wall w="89"/>
+      <wall w="63"/>
+      <wall w="14"/>
+      <wall w="4"/>
+      <wall w="0"/>
+      <wall w="83"/>
+      <wall w="7"/>
+      <wall w="10"/>
+      <wall w="17"/>
+      <wall w="29"/>
+      <wall w="43"/>
+      <wall w="49"/>
+      <wall w="59"/>
+      <wall w="87"/>
+      <chem n="3">
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </chem>
+    </boundary_polygon>
+  </cells>
+  <walls n="93">
+    <wall c1="6" c2="-1" index="0" length="8.56023" n1="88" n2="47" viz_flux="0" wall_type="aux_sink">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="9" c2="-1" index="1" length="27.9492" n1="47" n2="14" viz_flux="0" wall_type="aux_sink">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="1" c2="10" index="2" length="10.5317" n1="144" n2="53" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="1" c2="11" index="3" length="12.8838" n1="135" n2="37" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="11" c2="-1" index="4" length="27.6164" n1="56" n2="37" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="0" c2="14" index="5" length="7.24378" n1="108" n2="61" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="12" c2="14" index="6" length="13.2344" n1="61" n2="69" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="2" c2="-1" index="7" length="25.9393" n1="100" n2="73" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="2" c2="15" index="8" length="17.3102" n1="73" n2="74" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="15" c2="5" index="9" length="6.89731" n1="112" n2="74" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="12" c2="-1" index="10" length="18.1292" n1="11" n2="83" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="0" c2="12" index="11" length="6.51996" n1="61" n2="84" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="12" c2="16" index="12" length="15.5984" n1="83" n2="84" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="0" c2="16" index="13" length="16.8988" n1="84" n2="62" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="16" c2="-1" index="14" length="26.2597" n1="83" n2="32" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="6" c2="17" index="15" length="17.5124" n1="87" n2="88" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="16" c2="17" index="16" length="6.86246" n1="32" n2="62" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="17" c2="-1" index="17" length="24.1329" n1="32" n2="88" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="6" c2="9" index="18" length="12.2065" n1="47" n2="92" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="9" c2="18" index="19" length="17.1275" n1="91" n2="92" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="6" c2="18" index="20" length="12.8523" n1="92" n2="48" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="18" c2="5" index="21" length="7.05989" n1="29" n2="44" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="5" c2="19" index="22" length="15.3501" n1="95" n2="96" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="19" c2="7" index="23" length="14.8802" n1="28" n2="36" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="2" c2="5" index="24" length="6.38096" n1="74" n2="99" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="2" c2="20" index="25" length="18.842" n1="99" n2="100" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="18" c2="20" index="26" length="14.0018" n1="91" n2="29" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="20" c2="5" index="27" length="12.1986" n1="99" n2="29" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="9" c2="20" index="28" length="7.65219" n1="14" n2="91" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="20" c2="-1" index="29" length="10.0984" n1="14" n2="100" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="19" c2="8" index="30" length="11.9463" n1="43" n2="104" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="8" c2="21" index="31" length="16.3465" n1="103" n2="104" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="5" c2="21" index="32" length="11.7889" n1="96" n2="44" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="6" c2="21" index="33" length="6.74873" n1="48" n2="33" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="18" c2="21" index="34" length="8.44628" n1="44" n2="48" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="19" c2="21" index="35" length="5.94405" n1="104" n2="96" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="0" c2="17" index="36" length="12.6563" n1="62" n2="107" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="0" c2="22" index="37" length="17.8944" n1="107" n2="108" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="8" index="38" length="6.62725" n1="103" n2="15" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="6" index="39" length="11.1706" n1="87" n2="33" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="17" index="40" length="5.25346" n1="107" n2="87" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="21" index="41" length="12.5037" n1="33" n2="103" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="14" index="42" length="5.37812" n1="127" n2="108" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="15" c2="-1" index="43" length="18.4654" n1="73" n2="111" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="15" c2="23" index="44" length="18.7821" n1="111" n2="112" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="23" c2="-1" index="45" length="16.5034" n1="111" n2="10" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="23" c2="7" index="46" length="7.48111" n1="139" n2="28" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="23" c2="19" index="47" length="9.91579" n1="28" n2="95" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="23" c2="5" index="48" length="5.25679" n1="95" n2="112" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="4" c2="-1" index="49" length="14.9621" n1="24" n2="115" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="4" c2="24" index="50" length="17.3114" n1="115" n2="116" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="12" c2="24" index="51" length="8.69685" n1="69" n2="11" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="24" c2="-1" index="52" length="19.0637" n1="115" n2="11" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="24" c2="14" index="53" length="13.391" n1="69" n2="116" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="3" c2="4" index="54" length="6.48767" n1="66" n2="119" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="10" c2="3" index="55" length="11.9349" n1="52" n2="120" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="3" c2="25" index="56" length="16.7409" n1="119" n2="120" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="8" c2="25" index="57" length="7.90763" n1="18" n2="25" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="25" c2="4" index="58" length="6.19" n1="119" n2="70" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="13" c2="-1" index="59" length="25.7471" n1="3" n2="123" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="3" c2="13" index="60" length="12.9602" n1="65" n2="124" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="13" c2="26" index="61" length="15.8647" n1="123" n2="124" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="3" c2="26" index="62" length="12.9211" n1="124" n2="66" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="26" c2="-1" index="63" length="17.8266" n1="123" n2="24" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="26" c2="4" index="64" length="14.7466" n1="24" n2="66" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="4" c2="14" index="65" length="9.58984" n1="116" n2="128" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="14" c2="27" index="66" length="17.6562" n1="127" n2="128" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="4" c2="27" index="67" length="6.08273" n1="128" n2="70" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="25" c2="27" index="68" length="15.15" n1="70" n2="25" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="8" c2="27" index="69" length="8.56817" n1="25" n2="15" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="22" c2="27" index="70" length="12.1306" n1="15" n2="127" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="10" c2="25" index="71" length="5.96063" n1="120" n2="131" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="10" c2="28" index="72" length="15.7542" n1="131" n2="132" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="8" c2="28" index="73" length="8.65236" n1="43" n2="18" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="28" c2="25" index="74" length="12.965" n1="131" n2="18" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="19" c2="28" index="75" length="7.51582" n1="36" n2="43" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="28" c2="7" index="76" length="8.11285" n1="36" n2="57" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="11" c2="29" index="77" length="17.2633" n1="135" n2="136" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="7" c2="29" index="78" length="12.6423" n1="140" n2="57" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="10" c2="29" index="79" length="11.3943" n1="132" n2="53" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="28" c2="29" index="80" length="6.82432" n1="57" n2="132" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="1" c2="29" index="81" length="6.50278" n1="53" n2="135" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="7" c2="30" index="82" length="15.7042" n1="139" n2="140" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="30" c2="-1" index="83" length="19.4255" n1="10" n2="56" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="30" c2="11" index="84" length="6.99167" n1="56" n2="136" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="23" c2="30" index="85" length="13.0047" n1="10" n2="139" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="30" c2="29" index="86" length="10.6254" n1="136" n2="140" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="1" c2="-1" index="87" length="18.417" n1="37" n2="143" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="1" c2="31" index="88" length="16.0352" n1="143" n2="144" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="31" c2="-1" index="89" length="18.65" n1="143" n2="3" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="31" c2="3" index="90" length="7.0349" n1="65" n2="52" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="31" c2="13" index="91" length="8.8454" n1="3" n2="65" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+    <wall c1="31" c2="10" index="92" length="11.3948" n1="52" n2="144" viz_flux="0" wall_type="normal">
+      <transporters1>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters1>
+      <transporters2>
+        <val v="0"/>
+        <val v="0"/>
+        <val v="0"/>
+      </transporters2>
+    </wall>
+  </walls>
+  <nodesets n="0"/>
+  <settings>
+    <setting name="show_cell_centers" val="false"/>
+    <setting name="show_nodes" val="false"/>
+    <setting name="show_node_numbers" val="false"/>
+    <setting name="show_cell_numbers" val="false"/>
+    <setting name="show_borders_cells" val="false"/>
+    <setting name="show_cell_axes" val="false"/>
+    <setting name="show_cell_strain" val="false"/>
+    <setting name="show_fluxes" val="true"/>
+    <setting name="show_walls" val="true"/>
+    <setting name="save_movie_frames" val="true"/>
+    <setting name="show_only_leaf_boundary" val="false"/>
+    <setting name="cell_growth" val="true"/>
+    <setting name="hide_cells" val="false"/>
+  </settings>
+</leaf>
