@@ -21,6 +21,7 @@ const geometry: Geometry = {
   ],
   bounds: { minX: 0, minY: 0, maxX: 1, maxY: 1 },
   yUp: true,
+  grows: false,
 };
 
 const frame: Frame = {

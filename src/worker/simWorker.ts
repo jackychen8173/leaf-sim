@@ -54,6 +54,7 @@ function makeGeometry(): Geometry {
     }),
     bounds: { minX, minY, maxX, maxY },
     yUp,
+    grows: mech !== null,
   };
 }
 

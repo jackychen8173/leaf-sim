@@ -29,6 +29,8 @@ export interface Geometry {
   bounds: { minX: number; minY: number; maxX: number; maxY: number };
   /** true = y grows upward (generated tissues: leaf base at y = 0). false = y grows downward, as on screen (VirtualLeaf files). */
   yUp: boolean;
+  /** true when this leaf enlarges and divides as it runs. The drawing then keeps a fixed scale so growth is visible. */
+  grows: boolean;
 }
 
 export interface GeometryCell {

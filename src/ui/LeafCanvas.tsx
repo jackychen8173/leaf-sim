@@ -11,6 +11,11 @@ import { drawLeaf, fitTransform, pickAt, type Transform } from "./draw";
 import type { LeafCanvasProps, Picked, ViewOptions } from "./types";
 
 const PAD = 0.06;
+/** A growing leaf is first drawn in a box this many times its own size, and again each time it fills the box. */
+const GROW_ROOM = 2;
+const GROW_ROOM_LATER = 1.5;
+/** How long a zoom-out takes, in milliseconds. */
+const GLIDE_MS = 700;
 const MIN_ZOOM = 0.2;
 const MAX_ZOOM = 40;
 const CLICK_SLOP_PX = 4;
@@ -44,21 +49,97 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
     let fitScale = 1;
     let cssW = canvas.clientWidth, cssH = canvas.clientHeight;
     let userMoved = false; // the user zoomed or panned since the last fit
-    let fittedVersion = -1; // geometry version the transform was last fitted to
     let needsFit = false; // geometry arrived while the canvas had no size
     let raf = 0;
     let disposed = false;
     let lastLabel = "";
 
     // ---- view transform -------------------------------------------------------------------
+    /** The box the view was last fitted to. For a growing leaf it is larger than the leaf, so growth shows. */
+    let fitBox: Geometry["bounds"] | null = null;
+
+    let room = GROW_ROOM;
+    /** Outline of a growing leaf when it was loaded (one point list per edge wall), and its width then. */
+    let startOutline: Array<Array<[number, number]>> | null = null;
+    let startWidth = 0;
+    /** A zoom-out in progress: the view moves from `from` to `to` over GLIDE_MS. */
+    let glide: { from: Transform; to: Transform; start: number } | null = null;
+
+    const glideFrom = (from: Transform): void => {
+      glide = { from, to: transform, start: performance.now() };
+      transform = from;
+    };
+
+    /** Advance a zoom-out in progress. Returns true while it is still moving. */
+    const stepGlide = (): boolean => {
+      if (!glide) return false;
+      const u = Math.min(1, (performance.now() - glide.start) / GLIDE_MS);
+      const e = u * u * (3 - 2 * u);
+      const { from, to } = glide;
+      transform = {
+        scale: from.scale + (to.scale - from.scale) * e,
+        tx: from.tx + (to.tx - from.tx) * e,
+        ty: from.ty + (to.ty - from.ty) * e,
+        flipY: to.flipY,
+      };
+      if (u >= 1) { glide = null; return false; }
+      return true;
+    };
+
+    /** The dashed outline of the leaf at the start, and how many times wider it is now. */
+    const drawStartOutline = (): void => {
+      if (!startOutline || !geometry) return;
+      const t = transform;
+      const sy = (y: number): number => (t.flipY ? t.ty - y * t.scale : y * t.scale + t.ty);
+      ctx.save();
+      ctx.strokeStyle = "rgba(236, 238, 234, 0.75)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      let labelX = Infinity, labelY = -Infinity;
+      for (const path of startOutline) {
+        path.forEach(([x, y], k) => {
+          const px = x * t.scale + t.tx, py = sy(y);
+          if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          if (px < labelX) labelX = px;
+          if (py > labelY) labelY = py;
+        });
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      const ratio = startWidth > 0 ? (geometry.bounds.maxX - geometry.bounds.minX) / startWidth : 1;
+      ctx.fillStyle = "rgba(236, 238, 234, 0.85)";
+      ctx.font = '12px "Segoe UI", system-ui, sans-serif';
+      ctx.textBaseline = "top";
+      ctx.fillText(`dashed: leaf at t = 0   now ${ratio.toFixed(2)}× as wide`, labelX, labelY + 8);
+      ctx.restore();
+    };
+
     const fit = (): void => {
       if (!geometry) return;
+      const b = geometry.bounds;
+      if (geometry.grows) {
+        // Leave room to grow into: the scale then stays fixed until the leaf reaches the edge of this box.
+        const cx = (b.minX + b.maxX) / 2, cy = (b.minY + b.maxY) / 2;
+        const hw = room * (b.maxX - b.minX) / 2, hh = room * (b.maxY - b.minY) / 2;
+        fitBox = { minX: cx - hw, maxX: cx + hw, minY: cy - hh, maxY: cy + hh };
+      } else {
+        fitBox = b;
+      }
+      refit();
+    };
+
+    /** Fit the current box to the canvas again (after a resize, or a new box). */
+    const refit = (): void => {
+      if (!geometry || !fitBox) return;
       if (cssW <= 0 || cssH <= 0) { needsFit = true; return; }
-      transform = fitTransform(geometry.bounds, cssW, cssH, geometry.yUp, PAD);
+      transform = fitTransform(fitBox, cssW, cssH, geometry.yUp, PAD);
       fitScale = transform.scale;
-      fittedVersion = geometry.version;
       needsFit = false;
     };
+
+    const outgrown = (b: Geometry["bounds"]): boolean =>
+      !fitBox || b.minX < fitBox.minX || b.maxX > fitBox.maxX || b.minY < fitBox.minY || b.maxY > fitBox.maxY;
 
     /** Zoom by `factor` keeping the world point under screen (sx, sy) fixed, within the zoom limits. */
     const zoomAbout = (sx: number, sy: number, factor: number): void => {
@@ -99,8 +180,11 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
       raf = 0;
       if (disposed) return;
       syncBuffer();
+      const moving = stepGlide();
       drawLeaf(ctx, geometry, frame, viewRef.current, pickedRef.current, transform, { width: cssW, height: cssH });
+      drawStartOutline();
       updateLabel();
+      if (moving) requestDraw();
     };
 
     const requestDraw = (): void => {
@@ -113,8 +197,23 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
       geometry = g;
       if (frame && frame.geometryVersion !== g.version) frame = null;
       if (g.fresh) userMoved = false;
-      // A growing leaf sends new geometry all the time: keep it in view unless the user has zoomed or panned.
-      if (g.version !== fittedVersion && (g.fresh || !userMoved)) fit();
+      // A growing leaf sends new geometry all the time. The scale stays put so the leaf is seen to enlarge;
+      // the view zooms out a step only when the leaf reaches the edge (unless the user has zoomed or panned).
+      if (g.fresh) {
+        room = GROW_ROOM;
+        fit();
+        // Remember the outline of a growing leaf at the start, to draw as a size reference.
+        startOutline = g.grows
+          ? g.walls.filter((w) => w.c2 < 0).map((w) => w.nodes.map((n) => [g.nodeX[n], g.nodeY[n]] as [number, number]))
+          : null;
+        startWidth = g.bounds.maxX - g.bounds.minX;
+      } else if (!userMoved && outgrown(g.bounds)) {
+        // The leaf has reached the edge: pull the view back smoothly, by less than the first time.
+        const from = transform;
+        room = GROW_ROOM_LATER;
+        fit();
+        glideFrom(from);
+      }
     };
     if (engine.geometry) acceptGeometry(engine.geometry);
     if (engine.frame && geometry && engine.frame.geometryVersion === geometry.version) frame = engine.frame;
@@ -132,8 +231,8 @@ export function LeafCanvas({ engine, view, picked, onPick }: LeafCanvasProps) {
     const onResize = (w: number, h: number): void => {
       const dw = w - cssW, dh = h - cssH;
       cssW = w; cssH = h;
-      if (needsFit || (geometry && fittedVersion === geometry.version && !userMoved)) {
-        fit();
+      if (needsFit || (geometry && !userMoved)) {
+        if (fitBox) refit(); else fit();
       } else if (geometry) {
         // Keep whatever is at the centre of the view at the centre.
         panBy(dw / 2, dh / 2);
