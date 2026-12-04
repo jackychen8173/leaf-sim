@@ -55,45 +55,44 @@ export function LeafPicker({ leafId, fileName, onChooseLeaf, onOpenFile }: LeafP
   }
 
   return (
-    <section className="leaf-picker" aria-label="Leaf shape">
-      <div className="field">
-        <label htmlFor="leaf-select" className="field-label">Leaf shape</label>
-        <select id="leaf-select" className="select" value={fileName ? FILE_VALUE : leafId} onChange={handleSelect}>
-          {fileName && <option value={FILE_VALUE}>{fileName}</option>}
-          {LEAVES.map((l) => (
-            <option key={l.id} value={l.id}>{l.label}</option>
-          ))}
-        </select>
-      </div>
-      <p className="help">
-        {fileName === CUSTOM_LEAF_NAME
-          ? "A leaf you drew. The parameter values are the ones you had before."
-          : fileName
-            ? `Opened from your computer: ${fileName}. The parameter values are the ones saved in the file.`
-            : choice?.note}
-      </p>
-      <div className="field">
-        <label htmlFor="leaf-file" className="sr-only">VirtualLeaf .xml file</label>
-        <input
-          ref={fileInput}
-          id="leaf-file"
-          className="sr-only"
-          type="file"
-          tabIndex={-1}
-          accept=".xml,text/xml,application/xml"
-          onChange={(e) => void handleFile(e)}
-        />
-        <div className="button-row">
-          <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
-            Open a VirtualLeaf .xml file…
-          </button>
-          <button ref={drawButton} type="button" className="btn" onClick={() => setDrawing(true)}>
-            Draw your own leaf…
-          </button>
-        </div>
-      </div>
+    <div className="tb-group" role="group" aria-label="Leaf">
+      <label htmlFor="leaf-select" className="tb-label">Leaf</label>
+      <select
+        id="leaf-select"
+        className="select"
+        value={fileName ? FILE_VALUE : leafId}
+        onChange={handleSelect}
+        title={
+          fileName === CUSTOM_LEAF_NAME
+            ? "A leaf you drew. The parameter values are the ones you had before."
+            : fileName
+              ? `Opened from your computer: ${fileName}. The parameter values are the ones saved in the file.`
+              : choice?.note
+        }
+      >
+        {fileName && <option value={FILE_VALUE}>{fileName}</option>}
+        {LEAVES.map((l) => (
+          <option key={l.id} value={l.id}>{l.label}</option>
+        ))}
+      </select>
+      <label htmlFor="leaf-file" className="sr-only">VirtualLeaf .xml file</label>
+      <input
+        ref={fileInput}
+        id="leaf-file"
+        className="sr-only"
+        type="file"
+        tabIndex={-1}
+        accept=".xml,text/xml,application/xml"
+        onChange={(e) => void handleFile(e)}
+      />
+      <button type="button" className="btn" title="Open a VirtualLeaf .xml leaf file" onClick={() => fileInput.current?.click()}>
+        Open…
+      </button>
+      <button ref={drawButton} type="button" className="btn" title="Draw your own leaf outline and fill it with cells" onClick={() => setDrawing(true)}>
+        Draw…
+      </button>
       {drawing && <ShapeEditor onUse={useDrawnLeaf} onCancel={closeEditor} />}
-      {fileError && <p className="problem" role="alert">{fileError}</p>}
-    </section>
+      {fileError && <span className="problem" role="alert">{fileError}</span>}
+    </div>
   );
 }

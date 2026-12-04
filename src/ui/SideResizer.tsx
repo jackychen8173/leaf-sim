@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from "react";
 
-export const SIDE_MIN = 340;
+export const SIDE_MIN = 300;
 export const SIDE_MAX = 760;
 const STORE_KEY = "leafsim.sideWidth";
 
@@ -33,10 +33,13 @@ interface SideResizerProps {
   /** Current width of the column in pixels, measured when a drag or key press starts. */
   measure(): number;
   onChange(width: number | null): void;
+  /** Which side of the window the column is on. On the right, dragging left makes it wider. */
+  side?: "left" | "right";
 }
 
 /** The line between the controls and the leaf. Drag it, or use the arrow keys, to make the column wider or narrower. */
-export function SideResizer({ measure, onChange }: SideResizerProps) {
+export function SideResizer({ measure, onChange, side = "left" }: SideResizerProps) {
+  const sign = side === "right" ? -1 : 1;
   const drag = useRef<{ startX: number; startWidth: number } | null>(null);
 
   function set(width: number | null) {
@@ -54,7 +57,7 @@ export function SideResizer({ measure, onChange }: SideResizerProps) {
 
   function onPointerMove(e: PointerEvent<HTMLDivElement>) {
     if (!drag.current) return;
-    set(drag.current.startWidth + e.clientX - drag.current.startX);
+    set(drag.current.startWidth + sign * (e.clientX - drag.current.startX));
   }
 
   function onPointerUp(e: PointerEvent<HTMLDivElement>) {
@@ -64,8 +67,8 @@ export function SideResizer({ measure, onChange }: SideResizerProps) {
   }
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === "ArrowLeft") { set(measure() - 24); e.preventDefault(); }
-    else if (e.key === "ArrowRight") { set(measure() + 24); e.preventDefault(); }
+    if (e.key === "ArrowLeft") { set(measure() - sign * 24); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { set(measure() + sign * 24); e.preventDefault(); }
     else if (e.key === "Home") { set(null); e.preventDefault(); }
   }
 

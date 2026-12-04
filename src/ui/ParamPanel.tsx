@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { paramsToToml } from "../app/exportData";
 import { GROUP_LABELS, PARAM_DEFS, type ParamDef, type ParamGroup, type Params } from "../core/params";
+import { Dialog } from "./Dialog";
 import { NumberField } from "./NumberField";
 import { sig } from "./format";
 
@@ -33,15 +34,12 @@ interface ParamPanelProps {
   growth?: { value: number; onChange(value: number): void };
 }
 
-/** The groups shown open when the page loads: the ones the paper's experiments change. */
-const OPEN_AT_START: ParamGroup[] = ["pin_transport", "pd"];
-
 const GROWTH_DEF: ParamDef = {
   key: "growth_scale" as ParamDef["key"],
   def: 1,
   symbol: "×",
   label: "Growth speed",
-  help: "Multiplies how fast cells enlarge. 1 = the model's own rates; 4 = four times faster, so cells divide four times as often.",
+  help: "Multiplies how fast cells enlarge. 1 = the model's own rates.",
   group: "options",
   min: 0.25,
   max: 8,
@@ -49,22 +47,15 @@ const GROWTH_DEF: ParamDef = {
   log: true,
 };
 
+/** The parameter table: the main values, with every value in the "All values" window. */
 export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelProps) {
   const [copied, setCopied] = useState<"yes" | "failed" | null>(null);
   const [showAll, setShowAll] = useState(false);
   const copyTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(copyTimer.current), []);
 
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (showAll && !dialog.open) dialog.showModal();
-    else if (!showAll && dialog.open) dialog.close();
-  }, [showAll]);
-
   const changedCount = PARAM_DEFS.filter((d) => params[d.key] !== baseline[d.key]).length;
-  const anyChanged =PARAM_DEFS.some((d) => params[d.key] !== baseline[d.key]) || (growth !== undefined && growth.value !== 1);
+  const anyChanged = changedCount > 0 || (growth !== undefined && growth.value !== 1);
 
   async function copyToml() {
     let outcome: "yes" | "failed" = "yes";
@@ -82,111 +73,90 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
     onChange({ ...params, [def.key]: value });
   }
 
+  function resetAll() {
+    onChange({ ...baseline });
+    growth?.onChange(1);
+  }
+
   const beta = params.van3sat;
   const gamma = params.k2van3;
   const resting = gamma > 0 ? (beta / gamma).toFixed(2) : "n/a";
 
   return (
-    <section className="step" aria-labelledby="params-heading">
-      <div className="step-head">
+    <section className="params" aria-labelledby="params-heading">
+      <div className="panel-head">
         <h2 id="params-heading">Parameters</h2>
-        <button type="button" className="link-btn" disabled={!anyChanged} onClick={() => { onChange({ ...baseline }); growth?.onChange(1); }}>
-          undo all changes
-        </button>
+        <span className="spacer" />
+        <button type="button" className="btn btn-small" onClick={() => setShowAll(true)}>All values…</button>
+        <button type="button" className="btn btn-small" disabled={!anyChanged} onClick={resetAll}>Reset</button>
       </div>
 
-      {growth && (
-        <details className="group" open>
-          <summary><h3>Growth</h3></summary>
-          <ParamRow
-            def={GROWTH_DEF}
-            value={growth.value}
-            baseline={1}
-            slider
-            onSet={(v) => growth.onChange(v > 0 ? v : 1)}
-          />
-        </details>
-      )}
+      <div className="ptable">
+        <div className="prow phead" aria-hidden="true">
+          <span>Symbol</span><span>Parameter</span><span className="pnum">Value</span><span className="pnum">Start</span>
+        </div>
 
-      {MAIN_GROUPS.map((group) => {
-        const defs = PARAM_DEFS.filter((d) => d.group === group && d.main);
-        const changed = defs.filter((d) => params[d.key] !== baseline[d.key]).length;
-        return (
-          <details key={group} className="group" open={OPEN_AT_START.includes(group) || undefined}>
-            <summary>
-              <h3>{GROUP_LABELS[group]}</h3>
-              {changed > 0 && <span className="group-count">{changed} changed</span>}
-            </summary>
-            {defs.map((def) => (
-              <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} slider onSet={(v) => setOne(def, v)} />
+        {growth && (
+          <>
+            <h3 className="pgroup">Growth</h3>
+            <ParamRow def={GROWTH_DEF} value={growth.value} baseline={1} onSet={(v) => growth.onChange(v > 0 ? v : 1)} />
+          </>
+        )}
+
+        {MAIN_GROUPS.map((group) => (
+          <div key={group}>
+            <h3 className="pgroup">
+              {GROUP_LABELS[group]}
+              {group === "pd" && <span className="pderived">β/γ = {resting}</span>}
+            </h3>
+            {PARAM_DEFS.filter((d) => d.group === group && d.main).map((def) => (
+              <ParamRow key={def.key} def={def} value={params[def.key]} baseline={baseline[def.key]} onSet={(v) => setOne(def, v)} />
             ))}
-            {group === "pd" && (
-              <p className="derived">
-                Resting plasmodesmata level β/γ = <span className="num-text">{resting}</span> (<i>cals3</i> 0.3, normal 0.6, <i>gsl8</i> 1.2)
-              </p>
-            )}
-          </details>
-        );
-      })}
-
-      <button type="button" className="btn show-all" onClick={() => setShowAll(true)}>Show all values</button>
+          </div>
+        ))}
+      </div>
 
       {/* Every parameter in one window, laid out like VirtualLeaf's parameter dialog. Changes apply at once. */}
-      <dialog
-        ref={dialogRef}
-        className="values-dialog"
-        aria-labelledby="values-heading"
+      <Dialog
+        open={showAll}
         onClose={() => setShowAll(false)}
-        onClick={(e) => { if (e.target === dialogRef.current) setShowAll(false); }}
+        title={changedCount === 0 ? "All values" : `All values (${changedCount} changed)`}
+        size="wide"
+        actions={
+          <>
+            <button type="button" className="btn" disabled={!anyChanged} onClick={resetAll}>Reset all</button>
+            <button type="button" className="btn" onClick={() => void copyToml()}>Copy as params.toml</button>
+            <span className="copied small" role="status">
+              {copied === "yes" ? "Copied" : copied === "failed" ? "Could not copy" : ""}
+            </span>
+          </>
+        }
       >
-        {showAll && (
-          <div className="values-box">
-            <div className="values-head">
-              <h2 id="values-heading">All values</h2>
-              <p className="muted">
-                {changedCount === 0 ? "Nothing changed from the experiment's values." : `${changedCount} changed from the experiment's values.`}
-                {" "}Changes apply straight away.
-              </p>
-            </div>
-            <div className="values-body">
-              {ALL_GROUPS.map((group) => {
-                const defs = PARAM_DEFS.filter((d) => d.group === group);
-                if (defs.length === 0) return null;
-                return (
-                  <section key={group} className="values-group">
-                    <h3>{GROUP_LABELS[group]}</h3>
-                    {defs.map((def) => {
-                      const changed = params[def.key] !== baseline[def.key];
-                      const id = `all-${def.key}`;
-                      return (
-                        <div key={def.key} className="values-row">
-                          <label htmlFor={id} title={def.help}>
-                            {changed && <span className="changed-mark" title={`Was ${sig(baseline[def.key], 4)}`} />}
-                            {def.label}
-                            <span className="values-code">{def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}{def.key}</span>
-                          </label>
-                          <NumberField id={id} value={params[def.key]} onChange={(v) => setOne(def, v)} min={def.min < 0 ? -Infinity : 0} />
-                        </div>
-                      );
-                    })}
-                  </section>
-                );
-              })}
-            </div>
-            <div className="values-foot">
-              <button type="button" className="btn" disabled={!anyChanged} onClick={() => { onChange({ ...baseline }); growth?.onChange(1); }}>
-                Undo all changes
-              </button>
-              <button type="button" className="btn" onClick={() => void copyToml()}>Copy as params.toml</button>
-              <span className="copied small" role="status">
-                {copied === "yes" ? "Copied" : copied === "failed" ? "Could not copy" : ""}
-              </span>
-              <span className="spacer" />
-              <button type="button" className="btn btn-primary" onClick={() => setShowAll(false)}>Close</button>
-            </div>
-          </div>
-        )}
-      </dialog>
+        <div className="values-body">
+          {ALL_GROUPS.map((group) => {
+            const defs = PARAM_DEFS.filter((d) => d.group === group);
+            if (defs.length === 0) return null;
+            return (
+              <section key={group} className="values-group">
+                <h3>{GROUP_LABELS[group]}</h3>
+                {defs.map((def) => {
+                  const changed = params[def.key] !== baseline[def.key];
+                  const id = `all-${def.key}`;
+                  return (
+                    <div key={def.key} className={changed ? "values-row changed" : "values-row"}>
+                      <label htmlFor={id} title={def.help}>
+                        {def.label}
+                        <span className="values-code">{def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}{def.key}</span>
+                      </label>
+                      <NumberField id={id} value={params[def.key]} onChange={(v) => setOne(def, v)} min={def.min < 0 ? -Infinity : 0} />
+                    </div>
+                  );
+                })}
+              </section>
+            );
+          })}
+        </div>
+      </Dialog>
     </section>
   );
 }
@@ -195,24 +165,33 @@ interface ParamRowProps {
   def: ParamDef;
   value: number;
   baseline: number;
-  slider: boolean;
   onSet(value: number): void;
 }
 
-/** A row in the full list: label, symbol, help, slider (main values) and a number box. */
-function ParamRow({ def, value, baseline, slider, onSet }: ParamRowProps) {
+/** One table row: symbol, name, value, starting value. A slider and the explanation open under the row in use. */
+function ParamRow({ def, value, baseline, onSet }: ParamRowProps) {
   const changed = value !== baseline;
   const numberId = `param-${def.key}`;
   const sliderId = `param-${def.key}-slider`;
 
   return (
-    <div className={slider ? "param" : "param no-slider"}>
-      <label className="param-label" htmlFor={slider ? sliderId : numberId} title={def.help}>
-        {changed && <span className="changed-mark" title="Changed from the experiment's value" />}
-        {def.label}
-        {def !== GROWTH_DEF && def.symbol && <span className="param-symbol">{def.symbol}</span>}
-      </label>
-      {slider && (
+    <div className={changed ? "pitem changed" : "pitem"}>
+      <div className="prow">
+        <span className="psym">{def.symbol ?? ""}</span>
+        <label className="pname" htmlFor={numberId} title={`${def.help} (${def.key})`}>{def.label}</label>
+        {/* Any finite number >= 0; the one parameter whose range starts below 0 accepts negatives too. */}
+        <NumberField id={numberId} value={value} onChange={onSet} min={def.min < 0 ? -Infinity : 0} />
+        {changed ? (
+          <button type="button" className="pstart" title="Put the starting value back" onClick={() => onSet(baseline)}>
+            {sig(baseline, 4)}
+          </button>
+        ) : (
+          <span className="pstart">{sig(baseline, 4)}</span>
+        )}
+      </div>
+      {/* Shown only for the row being worked on (see .pitem:focus-within). */}
+      <div className="pmore">
+        <label className="sr-only" htmlFor={sliderId}>{def.label}, slider</label>
         <input
           id={sliderId}
           className="slider"
@@ -223,23 +202,8 @@ function ParamRow({ def, value, baseline, slider, onSet }: ParamRowProps) {
           value={valueToPosition(def, value)}
           onChange={(e: ChangeEvent<HTMLInputElement>) => onSet(positionToValue(def, Number(e.target.value)))}
         />
-      )}
-      {slider && <label className="sr-only" htmlFor={numberId}>{def.label}, value</label>}
-      {/* Any finite number >= 0; the one parameter whose range starts below 0 accepts negatives too. */}
-      <NumberField id={numberId} value={value} onChange={onSet} min={def.min < 0 ? -Infinity : 0} />
-      {changed && (
-        <div className="param-was">
-          <span className="muted">was {sig(baseline, 4)}</span>
-          <button type="button" className="link-btn" onClick={() => onSet(baseline)}>Reset</button>
-        </div>
-      )}
-      {/* Shown only for the row being worked on (see .param:focus-within). */}
-      <p className="param-more">
-        {def.help}{" "}
-        <span className="code">
-          {def === GROWTH_DEF ? "" : `${def.symbol && def.symbol !== def.key ? `${def.symbol} · ` : ""}${def.key}`}
-        </span>
-      </p>
+        <p>{def.help} <span className="code">{def === GROWTH_DEF ? "" : def.key}</span></p>
+      </div>
     </div>
   );
 }

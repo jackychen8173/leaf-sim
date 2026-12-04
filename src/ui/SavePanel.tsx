@@ -169,8 +169,7 @@ export function SavePanel(props: SavePanelProps) {
   const full = props.snapshotCount >= props.maxSnapshots;
 
   return (
-    <details className="more">
-      <summary>Save and share</summary>
+    <div className="save-list">
       <div className="more-body">
 
       <div className="save-item">
@@ -237,6 +236,6 @@ export function SavePanel(props: SavePanelProps) {
 
       <p className="problem" role="status">{message ?? ""}</p>
       </div>
-    </details>
+    </div>
   );
 }

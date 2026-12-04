@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SideResizer, loadSideWidth } from "./SideResizer";
-import { EXPERIMENTS, LEAVES, experimentParams, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
+import { EXPERIMENTS, LEAVES, experimentParams, formatTime, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
 import { decodeShare, diffParams, diffView, encodeShare, type SharedState } from "../app/share";
 import { defaultParams, type Params } from "../core/params";
 import { ExperimentList } from "./ExperimentList";
@@ -11,7 +11,8 @@ import { ParamPanel } from "./ParamPanel";
 import { RunBar } from "./RunBar";
 import { SavePanel, type SnapshotDraft } from "./SavePanel";
 import { SnapshotStrip, type Snapshot } from "./SnapshotStrip";
-import { ViewPanel } from "./ViewPanel";
+import { ScaleBars, ViewToggles } from "./ViewPanel";
+import { Dialog } from "./Dialog";
 import { clockText, errorMessage } from "./format";
 import { DEFAULT_VIEW, type Picked, type ViewOptions } from "./types";
 import { useEngine } from "./useEngine";
@@ -54,6 +55,8 @@ export function App() {
   /** Width the user dragged the controls column to; null = the automatic width for the window. */
   const [sideWidth, setSideWidth] = useState<number | null>(loadSideWidth);
   const sideRef = useRef<HTMLElement>(null);
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
 
   // Latest values for callbacks that outlive a render (async loads, engine listener).
   const paramsRef = useRef(params);
@@ -233,54 +236,108 @@ export function App() {
   }
 
   const ready = engine !== null && loaded !== null;
+  const changedCount = Object.keys(diffParams(params, baseline)).length;
   const spec = loaded?.spec;
   const grows = spec !== undefined && (spec.kind === "halfDisc" || (spec.kind === "vleaf" && spec.grow === true));
 
   return (
     <div className="app" style={sideWidth === null ? undefined : ({ "--side-w": `${sideWidth}px` } as CSSProperties)}>
-      <section className="side" aria-label="Controls" ref={sideRef}>
-        {error && (
-          <div className="notice" role="alert">
-            <p>{error}</p>
-            <div className="button-row">
-              <button type="button" className="btn" onClick={() => { clearError(); restart(); }}>Restart</button>
-              <button type="button" className="btn" onClick={clearError}>Dismiss</button>
-            </div>
-          </div>
-        )}
-        {loadError && (
-          <div className="notice" role="alert">
-            <p>{loadError}</p>
-            <div className="button-row">
-              {engine && !loaded && (
-                <button type="button" className="btn" onClick={() => void chooseExperiment(experiment, engine)}>Try again</button>
-              )}
-              <button type="button" className="btn" onClick={() => setLoadError(null)}>Dismiss</button>
-            </div>
-          </div>
-        )}
-        <header className="side-head">
-          <h1>Leaf vein simulator</h1>
-          <p className="lede">Auxin, PIN and plasmodesmata model of Holloway, Eiriksson and Wenzel (2025).</p>
-        </header>
-        <div className="side-scroll">
+      <header className="toolbar">
+        <h1>Leaf vein simulator</h1>
         <ExperimentList
           selectedId={experimentId}
           onSelect={(next) => { if (engine) void chooseExperiment(next, engine); }}
-        >
-          <LeafPicker
-            leafId={leafId}
-            fileName={fileName}
-            onChooseLeaf={(id) => void chooseLeaf(id)}
-            onOpenFile={openFile}
-          />
-        </ExperimentList>
-        <ParamPanel
-          params={params}
-          baseline={baseline}
-          onChange={changeParams}
-          growth={grows ? { value: growthScale, onChange: setGrowthScale } : undefined}
         />
+        <LeafPicker
+          leafId={leafId}
+          fileName={fileName}
+          onChooseLeaf={(id) => void chooseLeaf(id)}
+          onOpenFile={openFile}
+        />
+        <RunBar
+          running={running}
+          speed={speed}
+          stopAt={stopAt}
+          suggestedStop={experiment.runFor}
+          disabled={!ready}
+          onPlayPause={playPause}
+          onStep={() => engine?.step(600)}
+          onRestart={restart}
+          onSpeed={setSpeed}
+          onStopAt={setStopAt}
+        />
+        <span className="spacer" />
+        <div className="tb-group">
+          <button type="button" className="btn" onClick={() => setSaveOpen(true)}>Save…</button>
+          <button type="button" className="btn" onClick={() => setAboutOpen(true)}>About</button>
+        </div>
+      </header>
+
+      {error && (
+        <div className="notice" role="alert">
+          <p>{error}</p>
+          <button type="button" className="btn btn-small" onClick={() => { clearError(); restart(); }}>Restart</button>
+          <button type="button" className="btn btn-small" onClick={clearError}>Dismiss</button>
+        </div>
+      )}
+      {loadError && (
+        <div className="notice" role="alert">
+          <p>{loadError}</p>
+          {engine && !loaded && (
+            <button type="button" className="btn btn-small" onClick={() => void chooseExperiment(experiment, engine)}>Try again</button>
+          )}
+          <button type="button" className="btn btn-small" onClick={() => setLoadError(null)}>Dismiss</button>
+        </div>
+      )}
+
+      <div className="main">
+        <section className="stage" aria-label="Leaf">
+          <div className="stage-main">
+            <div className="leaf-area">
+              {ready ? (
+                <LeafCanvas engine={engine} view={view} picked={picked} onPick={setPicked} />
+              ) : (
+                <p className="leaf-message">{loadError ?? "Loading leaf…"}</p>
+              )}
+              {ready && loading && <p className="leaf-message leaf-message-over">Loading leaf…</p>}
+              <Inspector engine={engine} picked={picked} onClose={() => setPicked(null)} />
+            </div>
+            <ScaleBars engine={engine} view={view} onChange={setView} />
+          </div>
+          <div className="stage-foot">
+            <ViewToggles engine={engine} view={view} onChange={setView} />
+            <SnapshotStrip
+              snapshots={snapshots}
+              onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
+            />
+          </div>
+        </section>
+
+        <SideResizer side="right" measure={() => sideRef.current?.getBoundingClientRect().width ?? 400} onChange={setSideWidth} />
+
+        <section className="side" aria-label="Parameters" ref={sideRef}>
+          <ParamPanel
+            params={params}
+            baseline={baseline}
+            onChange={changeParams}
+            growth={grows ? { value: growthScale, onChange: setGrowthScale } : undefined}
+          />
+        </section>
+      </div>
+
+      <footer className="status">
+        <span className="status-time"><span className="sr-only">Simulated time: </span>t = {clockText(time)}</span>
+        <span>{cellCount} cells</span>
+        <span>{fileName ?? experiment.label}{fileName ? "" : ` (${experiment.figure})`}</span>
+        <span role="status">
+          {running ? (rate > 0 ? `running, ${formatTime(rate)} of leaf time per second` : "running") : time > 0 ? "paused" : "ready"}
+        </span>
+        <span className="spacer" />
+        <span>{changedCount === 0 ? "parameters as in the experiment" : `${changedCount} parameter${changedCount === 1 ? "" : "s"} changed`}</span>
+        {picked === null && <span>click a cell or wall for its values</span>}
+      </footer>
+
+      <Dialog open={saveOpen} onClose={() => setSaveOpen(false)} title="Save and share">
         <SavePanel
           engine={engine}
           experiment={experiment}
@@ -294,46 +351,26 @@ export function App() {
           maxSnapshots={MAX_SNAPSHOTS}
           onKeepSnapshot={keepSnapshot}
         />
-        </div>
-      </section>
+      </Dialog>
 
-      <SideResizer measure={() => sideRef.current?.getBoundingClientRect().width ?? 480} onChange={setSideWidth} />
-
-      <section className="stage" aria-label="Leaf">
-        <div className="stage-head">
-          <p>{fileName ? `${fileName} · ${cellCount} cells` : `${experiment.label} · ${cellCount} cells`}</p>
-          <p className="clock"><span className="sr-only">Simulated time: </span>{clockText(time)}</p>
+      <Dialog open={aboutOpen} onClose={() => setAboutOpen(false)} title="About">
+        <div className="about">
+          <p>
+            Auxin, PIN and plasmodesmata model of leaf vein patterning, after Holloway, Eiriksson and Wenzel (2025).
+            The equations, parameter names and default values follow VirtualLeaf's PATPD model.
+          </p>
+          <h3>{experiment.label} ({experiment.figure})</h3>
+          <p>{experiment.note}</p>
+          <h3>Using it</h3>
+          <ul>
+            <li>Space plays and pauses.</li>
+            <li>Click a cell or wall to read its values.</li>
+            <li>Click a parameter's value for a slider and its explanation. Click its starting value to put it back.</li>
+            <li>The numbers above the colour bars set what is drawn at full colour; Fit takes them from the leaf.</li>
+            <li>Drag the line beside the parameter table to resize it.</li>
+          </ul>
         </div>
-        <div className="leaf-area">
-          {ready ? (
-            <LeafCanvas engine={engine} view={view} picked={picked} onPick={setPicked} />
-          ) : (
-            <p className="leaf-message">{loadError ?? "Loading leaf…"}</p>
-          )}
-          {ready && loading && <p className="leaf-message leaf-message-over">Loading leaf…</p>}
-          <Inspector engine={engine} picked={picked} onClose={() => setPicked(null)} />
-        </div>
-        <div className="stage-foot">
-          <RunBar
-            running={running}
-            rate={rate}
-            speed={speed}
-            stopAt={stopAt}
-            suggestedStop={experiment.runFor}
-            disabled={!ready}
-            onPlayPause={playPause}
-            onStep={() => engine?.step(600)}
-            onRestart={restart}
-            onSpeed={setSpeed}
-            onStopAt={setStopAt}
-          />
-          <ViewPanel engine={engine} view={view} onChange={setView} showHint={picked === null} />
-          <SnapshotStrip
-            snapshots={snapshots}
-            onRemove={(id) => setSnapshots((list) => list.filter((s) => s.id !== id))}
-          />
-        </div>
-      </section>
+      </Dialog>
     </div>
   );
 }

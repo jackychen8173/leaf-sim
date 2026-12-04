@@ -26,22 +26,18 @@ await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(1500);
 const tag = (experiment || "start").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
 if (experiment) {
-  await page.locator("#experiment-select").selectOption({ label: experiment });
+  const value = await page.locator("#experiment-select option", { hasText: experiment }).first().getAttribute("value");
+  await page.locator("#experiment-select").selectOption(value ?? "");
   await page.waitForTimeout(1500);
 }
 await page.screenshot({ path: path.join(outDir, `${tag}-0.png`) });
 
 if (runSeconds > 0) {
-  await page.getByLabel("Simulation speed").selectOption({ label: "As fast as possible" }).catch(async () => {
-    // Fall back to the first <select> that has that option.
-    for (const sel of await page.locator("select").all()) {
-      if ((await sel.locator("option", { hasText: "As fast as possible" }).count()) > 0) { await sel.selectOption({ label: "As fast as possible" }); break; }
-    }
-  });
+  await page.locator("#speed-select").selectOption({ label: "Maximum" });
   await page.getByRole("button", { name: /^Play/ }).click();
   await page.waitForTimeout(runSeconds * 1000);
   await page.screenshot({ path: path.join(outDir, `${tag}-1.png`) });
-  const fit = page.getByRole("button", { name: /Fit scales/ });
+  const fit = page.getByRole("button", { name: "Fit", exact: true });
   if (await fit.count()) { await fit.click(); await page.waitForTimeout(400); await page.screenshot({ path: path.join(outDir, `${tag}-2-fitted.png`) }); }
 }
 

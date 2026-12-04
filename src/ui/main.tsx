@@ -1,5 +1,3 @@
-import "@fontsource-variable/brygada-1918";
-import "@fontsource-variable/golos-text";
 import "./styles.css";
 
 import { StrictMode } from "react";
