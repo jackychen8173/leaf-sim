@@ -339,6 +339,8 @@ input[type="checkbox"] { margin: 0; width: 14px; height: 14px; }
   min-height: 28px;
   padding: 1px 8px 1px 10px;
 }
+.prow-select { grid-template-columns: 46px minmax(0, 1fr) 154px; }
+.prow-select .select { width: 154px; min-height: 24px; }
 .phead {
   position: sticky;
   top: 0;

@@ -2,8 +2,8 @@
 // Runs the simulation off the page's main thread and posts frames back.
 
 import { buildLeaf } from "../app/leaves";
-import type { Frame, FromWorker, Geometry, ToWorker } from "../app/protocol";
-import { VleafMechanics } from "../core/growth/vleaf";
+import type { Frame, FromWorker, Geometry, GrowthShape, ToWorker } from "../app/protocol";
+import { VleafMechanics, type MechParams } from "../core/growth/vleaf";
 import type { Params } from "../core/params";
 import { Simulation } from "../core/sim";
 import { OUTSIDE, boundaryFlags, cellCentroid, sinkWeights, wallMidpoint } from "../core/tissue";
@@ -14,6 +14,18 @@ const post = (message: FromWorker, transfer: Transferable[] = []) =>
 let sim: Simulation | null = null;
 let mech: VleafMechanics | null = null;
 let growthScale = 1;
+let growthShape: GrowthShape = "round";
+
+/** Growth settings for a leaf with the page's growth speed and shape choice applied. */
+function withGrowthChoices(base: MechParams): MechParams {
+  const p = { ...base, growth_scale: growthScale };
+  // The shape choice applies only to leaves built with even growth (the growing semicircle).
+  if (base.uniform_growth > 0) {
+    p.free_edge = growthShape === "round" ? 0 : 1;
+    if (growthShape === "margin") p.uniform_growth = 0;
+  }
+  return p;
+}
 let fresh = true;
 let slice = 10;
 let yUp = false;
@@ -167,7 +179,7 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
         stop();
         const built = buildLeaf(msg.leaf);
         sim = new Simulation(built.tissue, msg.params, built.simOptions);
-        mech = built.mech ? new VleafMechanics(built.tissue, { ...built.mech, growth_scale: growthScale }, 1) : null;
+        mech = built.mech ? new VleafMechanics(built.tissue, withGrowthChoices(built.mech), 1) : null;
         fresh = true;
         slice = built.slice;
         yUp = built.yUp;
@@ -181,6 +193,7 @@ self.onmessage = (event: MessageEvent<ToWorker>) => {
         break;
       case "setGrowth":
         growthScale = msg.scale > 0 ? msg.scale : 1;
+        growthShape = msg.shape;   // takes effect at the next load; the page restarts the leaf when it changes
         if (mech) mech.p.growth_scale = growthScale;
         break;
       case "play":

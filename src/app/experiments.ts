@@ -74,7 +74,7 @@ export const EXPERIMENTS: Experiment[] = [
 
   { id: "growing", label: "Growing leaf", figure: "VirtualLeaf growth", group: "other", leaf: "grow-32", base: "file", changes: {}, runFor: 10 * HOUR,
     note: "The 32-cell leaf growing and dividing as in VirtualLeaf, with the values saved in its file (T = 1). Growth is partly random, so two runs differ in detail." },
-  { id: "growing-halfdisc", label: "Growing semicircle leaf", figure: "Even growth", group: "other", leaf: "grow-halfdisc", base: "default", changes: {}, runFor: 10 * HOUR,
+  { id: "growing-halfdisc", label: "Growing semicircle leaf", figure: "growth test", group: "other", leaf: "grow-halfdisc", base: "default", changes: {}, runFor: 10 * HOUR,
     note: "A semicircle leaf with a straight base. All cells grow evenly (not only the margin, as in VirtualLeaf) and the edge is held on a half-circle that widens with them, so the leaf stays a semicircle; cells divide by VirtualLeaf's rule. Auxin sources switch on in turn from the tip round the margin; the sink is the middle of the base." },
   { id: "vleaf-defaults", label: "VirtualLeaf file defaults", figure: "PATPD_size3_0h.xml", group: "other", leaf: "small-32", base: "file", changes: {}, runFor: 10 * HOUR,
     note: "The values saved in the smallest leaf file (T = 1), on a fixed-size leaf." },

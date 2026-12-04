@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { paramsToToml } from "../app/exportData";
+import type { GrowthShape } from "../app/protocol";
 import { GROUP_LABELS, PARAM_DEFS, type ParamDef, type ParamGroup, type Params } from "../core/params";
 import { Dialog } from "./Dialog";
 import { NumberField } from "./NumberField";
@@ -31,8 +32,19 @@ interface ParamPanelProps {
   baseline: Params;
   onChange(next: Params): void;
   /** Set when the leaf on screen grows: the growth-speed multiplier (1 = the model's own rates). */
-  growth?: { value: number; onChange(value: number): void };
+  growth?: {
+    value: number;
+    onChange(value: number): void;
+    /** The growing semicircle only: how its outline is formed. Changing it restarts the leaf. */
+    shape?: { value: GrowthShape; onChange(value: GrowthShape): void };
+  };
 }
+
+const SHAPES: { value: GrowthShape; label: string; help: string }[] = [
+  { value: "round", label: "Held round", help: "Every cell enlarges evenly and the edge is kept on a half-circle." },
+  { value: "free", label: "Free edge", help: "Every cell enlarges evenly; the edge takes whatever shape the cells give it." },
+  { value: "margin", label: "Margin growth", help: "Only cells on the margin enlarge, as in VirtualLeaf's PATPD model; the edge is free and tends to form lobes." },
+];
 
 const GROWTH_DEF: ParamDef = {
   key: "growth_scale" as ParamDef["key"],
@@ -100,6 +112,25 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
           <>
             <h3 className="pgroup">Growth</h3>
             <ParamRow def={GROWTH_DEF} value={growth.value} baseline={1} onSet={(v) => growth.onChange(v > 0 ? v : 1)} />
+            {growth.shape && (
+              <div className="pitem">
+                <div className="prow prow-select">
+                  <span className="psym" />
+                  <label className="pname" htmlFor="growth-shape" title="Changing this starts the leaf again from time 0.">Outline</label>
+                  <select
+                    id="growth-shape"
+                    className="select"
+                    value={growth.shape.value}
+                    onChange={(e) => growth.shape?.onChange(e.target.value as GrowthShape)}
+                  >
+                    {SHAPES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                  </select>
+                </div>
+                <div className="pmore">
+                  <p>{SHAPES.find((s) => s.value === growth.shape?.value)?.help} Changing it starts the leaf again.</p>
+                </div>
+              </div>
+            )}
           </>
         )}
 

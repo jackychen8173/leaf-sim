@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { SideResizer, loadSideWidth } from "./SideResizer";
 import { EXPERIMENTS, LEAVES, experimentParams, formatTime, loadLeaf, type Experiment, type LoadedLeaf } from "../app/experiments";
+import type { GrowthShape } from "../app/protocol";
 import { decodeShare, diffParams, diffView, encodeShare, type SharedState } from "../app/share";
 import { defaultParams, type Params } from "../core/params";
 import { ExperimentList } from "./ExperimentList";
@@ -49,6 +50,8 @@ export function App() {
   const [speed, setSpeed] = useState(DEFAULT_SPEED);
   /** Growing leaves: how many times faster than the model's own rates the cells enlarge. */
   const [growthScale, setGrowthScale] = useState(1);
+  /** The growing semicircle: edge held round, edge free, or VirtualLeaf's margin-only growth. */
+  const [growthShape, setGrowthShape] = useState<GrowthShape>("round");
   const [stopAt, setStopAt] = useState<number | null>(findExperiment(firstExperimentId).runFor);
   const [snapshots, setSnapshots] = useState<Snapshot[]>([]);
   const nextSnapshotId = useRef(1);
@@ -186,8 +189,16 @@ export function App() {
   }, [engine, speed]);
 
   useEffect(() => {
-    engine?.setGrowth(growthScale);
-  }, [engine, growthScale]);
+    engine?.setGrowth(growthScale, growthShape);
+  }, [engine, growthScale, growthShape]);
+
+  /** A new growth shape starts the leaf again, since it changes how the leaf is built up from time 0. */
+  function changeGrowthShape(next: GrowthShape) {
+    setGrowthShape(next);
+    if (!engine || !loaded) return;
+    engine.setGrowth(growthScale, next);
+    engine.load(loaded.spec, paramsRef.current);
+  }
 
   // Pause when the run reaches the stop time (only when it passes it while running).
   useEffect(() => {
@@ -320,7 +331,11 @@ export function App() {
             params={params}
             baseline={baseline}
             onChange={changeParams}
-            growth={grows ? { value: growthScale, onChange: setGrowthScale } : undefined}
+            growth={grows ? {
+              value: growthScale,
+              onChange: setGrowthScale,
+              shape: spec?.kind === "halfDisc" ? { value: growthShape, onChange: changeGrowthShape } : undefined,
+            } : undefined}
           />
         </section>
       </div>

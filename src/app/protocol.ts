@@ -74,11 +74,19 @@ export interface Frame {
   flux: Float32Array;
 }
 
+/**
+ * How the growing semicircle leaf grows (ignored by other leaves):
+ * "round"  = every cell enlarges evenly and the edge is held on a half-circle;
+ * "free"   = every cell enlarges evenly, the edge takes its own shape;
+ * "margin" = VirtualLeaf's rule (only margin cells enlarge), edge free.
+ */
+export type GrowthShape = "round" | "free" | "margin";
+
 export type ToWorker =
   | { type: "load"; leaf: LeafSpec; params: Params }
   | { type: "setParams"; params: Params }
   /** Growing leaves: multiply the growth rates by this (1 = as in the model). Kept across loads. */
-  | { type: "setGrowth"; scale: number }
+  | { type: "setGrowth"; scale: number; shape: GrowthShape }
   | { type: "play" }
   | { type: "pause" }
   /** Advance by this many simulated seconds, then pause. */

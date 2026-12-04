@@ -53,6 +53,8 @@ export interface MechParams {
   uniform_growth: number;
   /** Multiplies every target-area increment (1 = the rates above as they are). The page's "Growth speed". */
   growth_scale: number;
+  /** 1 = ignore tissue.arcCentreX: the leaf edge is not held on a half-circle and takes whatever shape the cells give it. */
+  free_edge: number;
 }
 
 export const MECH_DEFAULTS: MechParams = {
@@ -60,7 +62,7 @@ export const MECH_DEFAULTS: MechParams = {
   rel_perimeter_stiffness: 2, collapse_node_threshold: 0.05,
   rho0: 0, rho1: -1, c0: -1, mu: 1.4, nu: 1, gamma: 0.2,
   vessel_inh_level: 1, cell_expansion_rate: 0.15, vessel_expansion_rate: 0.25,
-  rd_dt: 10, keep_edge_out: 0, uniform_growth: 0, growth_scale: 1,
+  rd_dt: 10, keep_edge_out: 0, uniform_growth: 0, growth_scale: 1, free_edge: 0,
 };
 
 /** Read the mechanics and growth values from a VirtualLeaf <parameter> block. */
@@ -137,7 +139,7 @@ export class VleafMechanics {
    */
   fitArc(): void {
     const t = this.t, cx = t.arcCentreX, by = t.pinY;
-    if (cx === undefined || by === undefined) return;
+    if (cx === undefined || by === undefined || this.p.free_edge > 0.5) return;
     const X = t.nodeX, Y = t.nodeY;
     let total = 0;
     for (const cell of t.cells) total += cell.targetArea;
@@ -204,7 +206,7 @@ export class VleafMechanics {
     const L0 = t.nodeTargetLength;
     const yieldAt = p.yielding_threshold * L0;
     const pinY = t.pinY;
-    const arcX = pinY === undefined ? undefined : t.arcCentreX;
+    const arcX = pinY === undefined || p.free_edge > 0.5 ? undefined : t.arcCentreX;
     const nn = X.length;
     const order = new Int32Array(nn);
     for (let i = 0; i < nn; i++) order[i] = i;
