@@ -1,24 +1,26 @@
 :root {
-  --ink: #231f1b;
-  --muted: #5a5148;
-  --paper: #f3ead9;
-  --panel: #fffaf0;
-  --rule: #8f8371;
-  --accent: #7a2e1c;
-  --accent-dark: #571f12;
-  --accent-ink: #fdf6e8;
-  --warn: #7a2e1c;
-  --hover: #f6ecd6;
-  --ochre: #d99a1e;
-  --ochre-dark: #c58b17;
-  --ochre-rule: #a87410;
+  /* Neutral, like a lab instrument: grey and black for the page, colour only for the data. */
+  --ink: #17191b;
+  --muted: #5b6064;
+  --paper: #f4f4f1;
+  --panel: #ffffff;
+  --rule: #b4b7b8;
+  --accent: #17191b;
+  --accent-dark: #000000;
+  --accent-ink: #ffffff;
+  --changed: #b4530a;
+  --warn: #a3260f;
+  --hover: #e9e9e5;
+  --ochre: #ecece7;
+  --ochre-dark: #ffffff;
+  --ochre-rule: #ecece7;
   --leaf-bg: #0a0d0b;
-  --leaf-ink: #f3ead9;
-  --leaf-ink-2: #d9d0bf;
-  --leaf-muted: #a8a08f;
-  --leaf-rule: #5a625b;
+  --leaf-ink: #f1f2ef;
+  --leaf-ink-2: #cfd2cd;
+  --leaf-muted: #979c96;
+  --leaf-rule: #4d544e;
   --leaf-box: #121612;
-  --focus-dark: #e2a23b;
+  --focus-dark: #f1f2ef;
   --font-body: "Golos Text Variable", "Golos Text", system-ui, sans-serif;
   --font-head: "Brygada 1918 Variable", "Brygada 1918", Georgia, serif;
   color-scheme: light;
@@ -40,11 +42,10 @@ body {
 h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
 
-h1, h2 { font-family: var(--font-head); font-weight: 600; }
+h1 { font-family: var(--font-head); font-weight: 600; font-size: 24px; line-height: 1.15; }
 i { padding-right: 0.1em; }
-h1 { font-size: 30px; line-height: 1.15; }
-h2 { font-size: 21px; line-height: 1.25; }
-h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
+h2 { font-size: 16px; font-weight: 700; line-height: 1.25; }
+h3 { font-size: 15px; font-weight: 600; }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -142,9 +143,8 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   padding: 22px 30px 0;
 }
 .clock {
-  font-family: var(--font-head);
-  font-size: 34px;
-  font-weight: 600;
+  font-size: 26px;
+  font-weight: 500;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
@@ -227,9 +227,12 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-top: 2px solid var(--ink);
-  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
 }
+.select-wide { width: 100%; min-height: 40px; }
+.exp-source { color: var(--ink); font-variant-numeric: tabular-nums; }
+.param-symbol { margin-left: 8px; color: var(--muted); font-style: italic; }
 .step-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 
 .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
@@ -259,10 +262,10 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 16px;
+  min-height: 38px;
+  padding: 0 14px;
   border: 1px solid var(--rule);
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -275,8 +278,8 @@ h3 { font-family: var(--font-body); font-size: 16px; font-weight: 700; }
 .btn-small { min-height: 34px; padding: 0 10px; font-size: 14px; }
 
 .btn-play {
-  min-width: 124px;
-  padding: 0 34px;
+  min-width: 96px;
+  padding: 0 24px;
   background: var(--ochre);
   border-color: var(--ochre-rule);
   color: var(--ink);
@@ -382,8 +385,12 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; }
 .view-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; }
 .view-row .check { min-height: 34px; gap: 7px; }
 .view-row .check .sw + .sw { margin-left: -3px; }
-.view-scales { gap: 6px 16px; }
+.view-scales { gap: 6px 24px; padding-top: 4px; }
 .view-scales .inline-field { gap: 6px; }
+/* A colour scale: 0 at the left, the typed value at the right, six steps between. */
+.scale-bar { display: inline-flex; border: 1px solid var(--leaf-rule); }
+.scale-bar > span { width: 13px; height: 12px; }
+.scale-end { color: var(--leaf-muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
 .view-hint { margin-left: auto; }
 
 /* ---- parameters ---- */
@@ -404,7 +411,7 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; }
 .group > summary::after { content: "show"; margin-left: auto; color: var(--muted); font-size: 14px; }
 .group[open] > summary::after { content: "hide"; }
 .group > summary:hover h3 { color: var(--accent); }
-.group-count { font-size: 14px; color: var(--accent); }
+.group-count { font-size: 14px; color: var(--changed); }
 .group[open] { padding-bottom: 10px; }
 .step > .group + .group { margin-top: -8px; }   /* groups sit closer together than the step's own gap */
 .step > .group + .link-btn { align-self: flex-start; margin-top: 4px; }
@@ -438,12 +445,12 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; }
 .param {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 84px;
+  grid-template-columns: minmax(0, 1fr) 96px;
   align-items: center;
   gap: 2px 12px;
   padding: 6px 0;
 }
-.param .num { width: 84px; }
+.param .num { width: 96px; padding: 0 8px; }
 .param-label { cursor: pointer; line-height: 1.3; }
 /* With a slider: the name on its own line, then slider and number. Without: name and number on one line. */
 .param:not(.no-slider) .param-label { grid-column: 1 / -1; padding-right: 118px; }
@@ -459,7 +466,7 @@ input[type="checkbox"] { margin: 0; width: 18px; height: 18px; }
   width: 8px;
   height: 8px;
   margin-right: 7px;
-  background: var(--accent);
+  background: var(--changed);
   vertical-align: 1px;
 }
 .derived { margin: 4px 0 2px; font-size: 14px; color: var(--muted); }

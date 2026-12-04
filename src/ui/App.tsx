@@ -261,7 +261,7 @@ export function App() {
         )}
         <header className="side-head">
           <h1>Leaf vein simulator</h1>
-          <p className="lede">Choose, change, then press Play under the leaf. Nothing here can break anything.</p>
+          <p className="lede">Auxin, PIN and plasmodesmata model of Holloway, Eiriksson and Wenzel (2025).</p>
         </header>
         <div className="side-scroll">
         <ExperimentList

@@ -89,7 +89,7 @@ export function ParamPanel({ params, baseline, onChange, growth }: ParamPanelPro
   return (
     <section className="step" aria-labelledby="params-heading">
       <div className="step-head">
-        <h2 id="params-heading">2. Change something, if you like</h2>
+        <h2 id="params-heading">Parameters</h2>
         <button type="button" className="link-btn" disabled={!anyChanged} onClick={() => { onChange({ ...baseline }); growth?.onChange(1); }}>
           undo all changes
         </button>
@@ -210,6 +210,7 @@ function ParamRow({ def, value, baseline, slider, onSet }: ParamRowProps) {
       <label className="param-label" htmlFor={slider ? sliderId : numberId} title={def.help}>
         {changed && <span className="changed-mark" title="Changed from the experiment's value" />}
         {def.label}
+        {def !== GROWTH_DEF && def.symbol && <span className="param-symbol">{def.symbol}</span>}
       </label>
       {slider && (
         <input

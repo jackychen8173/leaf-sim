@@ -21,11 +21,22 @@ const TOGGLES: { key: ToggleKey; label: string; marks: string[] }[] = [
   { key: "showArrows", label: "Flow arrows", marks: [] },
 ];
 
-const SCALES: { key: "auxinMax" | "pinMax" | "pdMax"; label: string }[] = [
-  { key: "auxinMax", label: "Full green at auxin" },
-  { key: "pinMax", label: "Full red at PIN" },
-  { key: "pdMax", label: "Full blue at plasmodesmata" },
+type Rgb = [number, number, number];
+
+/** Colour scales: the value typed at the right end is drawn at full colour. Colours match draw.ts. */
+const SCALES: { key: "auxinMax" | "pinMax" | "pdMax"; label: string; from: Rgb; to: Rgb; gamma: number }[] = [
+  { key: "auxinMax", label: "Auxin", from: [15, 26, 18], to: [57, 255, 90], gamma: 0.7 },
+  { key: "pinMax", label: "PIN", from: [10, 13, 11], to: [255, 60, 50], gamma: 1 },
+  { key: "pdMax", label: "Plasmodesmata", from: [10, 13, 11], to: [60, 120, 255], gamma: 1 },
 ];
+
+/** Six even steps along each scale bar. */
+const RAMP = [0, 0.2, 0.4, 0.6, 0.8, 1];
+
+function mix(from: Rgb, to: Rgb, t: number): string {
+  const c = from.map((v, i) => Math.round(v + (to[i] - v) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+}
 
 function maxOf(...arrays: Float32Array[]): number {
   let max = 0;
@@ -68,10 +79,13 @@ export function ViewPanel({ engine, view, onChange, showHint }: ViewPanelProps) 
         ))}
       </div>
       <div className="view-row view-scales">
-        <span className="muted">Colour limits</span>
         {SCALES.map((s) => (
-          <div key={s.key} className="inline-field">
+          <div key={s.key} className="inline-field scale">
             <label htmlFor={`view-${s.key}`}>{s.label}</label>
+            <span className="scale-end">0</span>
+            <span className="scale-bar" aria-hidden="true">
+              {RAMP.map((l) => <span key={l} style={{ backgroundColor: mix(s.from, s.to, Math.pow(l, s.gamma)) }} />)}
+            </span>
             <NumberField
               id={`view-${s.key}`}
               className="num-narrow"
@@ -81,7 +95,7 @@ export function ViewPanel({ engine, view, onChange, showHint }: ViewPanelProps) 
             />
           </div>
         ))}
-        <button type="button" className="btn btn-small" onClick={fitColours}>Fit to this moment</button>
+        <button type="button" className="btn btn-small" onClick={fitColours}>Fit scales to this moment</button>
         {showHint && <span className="view-hint muted">Click a cell or wall to read its values.</span>}
       </div>
     </div>

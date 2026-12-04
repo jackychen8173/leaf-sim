@@ -54,7 +54,7 @@
 
 .se-steps { min-width: 0; }
 .se-step + .se-step { margin-top: 16px; padding-top: 14px; border-top: 2px solid var(--ink); }
-.se-step h3 { margin-bottom: 8px; font-family: var(--font-head); font-size: 18px; font-weight: 600; }
+.se-step h3 { margin-bottom: 8px; font-size: 16px; font-weight: 700; }
 .se-step .help { margin-top: 8px; margin-bottom: 0; }
 .se-step .help + .btn { margin-top: 8px; }
 

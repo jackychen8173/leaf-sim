@@ -50,7 +50,7 @@ export function RunBar(props: RunBarProps) {
 
   return (
     <section className="run" aria-labelledby="run-heading">
-      <h2 id="run-heading">3. Watch it run</h2>
+      <h2 id="run-heading" className="sr-only">Run</h2>
       <div className="run-row">
         <button type="button" className="btn btn-play" onClick={props.onPlayPause} disabled={disabled}>
           {running ? "Pause" : "Play"}

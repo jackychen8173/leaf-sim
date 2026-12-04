@@ -26,7 +26,7 @@ await page.goto(url, { waitUntil: "load" });
 await page.waitForTimeout(1500);
 const tag = (experiment || "start").replace(/[^a-z0-9]+/gi, "-").toLowerCase();
 if (experiment) {
-  await page.getByText(experiment, { exact: true }).first().click();
+  await page.locator("#experiment-select").selectOption({ label: experiment });
   await page.waitForTimeout(1500);
 }
 await page.screenshot({ path: path.join(outDir, `${tag}-0.png`) });
@@ -41,7 +41,7 @@ if (runSeconds > 0) {
   await page.getByRole("button", { name: /^Play/ }).click();
   await page.waitForTimeout(runSeconds * 1000);
   await page.screenshot({ path: path.join(outDir, `${tag}-1.png`) });
-  const fit = page.getByRole("button", { name: /Fit to this moment/ });
+  const fit = page.getByRole("button", { name: /Fit scales/ });
   if (await fit.count()) { await fit.click(); await page.waitForTimeout(400); await page.screenshot({ path: path.join(outDir, `${tag}-2-fitted.png`) }); }
 }
 
